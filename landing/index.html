@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NousLink — бесплатный API-доступ к Nous</title>
+<meta name="description" content="Зарегистрируйтесь, получите API-ключ и бесплатно подключите модель Nous к OpenAI-совместимому клиенту. До 50 запросов в день.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/svg+xml" href="/landing/logo-mark.svg">
+<link rel="apple-touch-icon" href="/landing/logo-mark.svg">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111a33; --card:#151f3a; --card2:#1b2748;
+  --text:#e8eefc; --muted:#9aa9c8; --accent:#6ea8ff; --accent2:#9b7bff;
+  --ok:#4dd4a0; --warn:#ffb25e; --line:#2a3863;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",Arial,sans-serif}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:24px;padding:14px 0}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:.3px;color:#fff}
+.logo img{width:34px;height:34px;display:block;filter:drop-shadow(0 3px 12px rgba(110,168,255,.28))}
+.logo>span{color:var(--text)}.logo .brand-accent{color:var(--accent)}
+.nav nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+.nav nav a{color:var(--muted);font-size:14px}
+.nav nav a:hover{color:var(--text)}
+.btn{display:inline-block;border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#081024;transition:.2s;white-space:nowrap}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.small{padding:8px 14px;font-size:14px}
+.lang-select{width:auto;padding:8px 10px;font-size:13px;border-radius:9px;background:#111a33;cursor:pointer}
+section{padding:70px 0;border-bottom:1px solid rgba(42,56,99,.5)}
+.hero{padding:100px 0 82px;background:radial-gradient(850px 500px at 82% 15%,rgba(107,83,255,.28),transparent 65%),radial-gradient(650px 450px at 12% 65%,rgba(36,152,196,.14),transparent 70%);position:relative;overflow:hidden}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.1;margin:0 0 18px;max-width:800px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:18px;max-width:680px;margin:0 0 28px}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(77,212,160,.28);border-radius:999px;background:rgba(77,212,160,.08);color:#9df2d1;font-size:13px;font-weight:700;margin-bottom:20px}
+.hero .eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 14px var(--ok)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:54px}
+.terminal{background:rgba(10,18,38,.85);border:1px solid rgba(131,157,220,.25);border-radius:18px;padding:18px;box-shadow:0 28px 80px rgba(0,0,0,.28);transform:rotate(1deg)}
+.terminal-head{display:flex;gap:6px;padding-bottom:14px;border-bottom:1px solid rgba(131,157,220,.16);margin-bottom:14px}.terminal-head i{width:9px;height:9px;border-radius:50%;background:#ff6b81}.terminal-head i:nth-child(2){background:#ffb25e}.terminal-head i:nth-child(3){background:#4dd4a0}
+.terminal pre{margin:0;white-space:pre-wrap;color:#b9c9ee;font:13px/1.8 Consolas,monospace}.terminal pre span{color:#8eafff}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.kicker{display:inline-block;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:14px}
+h2{font-size:clamp(26px,3.4vw,38px);margin:0 0 12px}
+.lead{color:var(--muted);max-width:720px;margin:0 0 30px}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.stat{text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:20px}
+.stat b{display:block;font-size:30px;color:var(--accent)}
+.stat span{font-size:13px;color:var(--muted)}
+.steps{counter-reset:step}
+.step{position:relative;padding-left:56px;margin-bottom:22px}
+.step:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--card2);border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-weight:800}
+.step h3{margin:4px 0 4px;font-size:18px}
+.step p{margin:0;color:var(--muted)}
+.plan{position:relative;display:flex;flex-direction:column;background:linear-gradient(150deg,rgba(29,43,78,.94),rgba(17,26,51,.94));border:1px solid var(--line);border-radius:18px;padding:24px;min-height:290px}
+.plan.soon{opacity:.72;border-style:dashed}
+.plan.popular{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.badge{position:absolute;top:-12px;right:18px;background:var(--accent);color:#081024;font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px}
+.price{font-size:34px;font-weight:800;margin:10px 0 2px}
+.price small{font-size:14px;color:var(--muted);font-weight:400}
+.plan ul{list-style:none;padding:0;margin:18px 0 24px}
+.plan li{padding:6px 0;color:var(--muted);font-size:14px}
+.plan li:before{content:"✓";color:var(--ok);margin-right:8px;font-weight:800}
+.plan .btn{margin-top:auto;text-align:center}
+.plan .price.free-price{color:#9df2d1}.plan .soon-label{color:var(--muted);font-size:13px;margin-top:auto;padding-top:20px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--muted);margin:10px 0 0;font-size:14.5px}
+.cta{text-align:center;background:radial-gradient(700px 300px at 50% 0%,#23336b 0%,transparent 70%)}
+.cta h2{margin-bottom:8px}
+footer{padding:34px 0;color:var(--muted);font-size:13px}
+.legal{background:#281b24;border:1px solid #6b3b4b;border-radius:12px;padding:14px 18px;color:#ffc9d3;font-size:13.5px;margin-top:26px}
+.modal{position:fixed;inset:0;background:rgba(4,7,16,.8);display:grid;place-items:center;z-index:50;padding:16px}
+.hidden{display:none}
+.modal-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.modal-box h3{margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+input,select{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:11px 12px;font:inherit}
+.keybox{background:#0a1226;border:1px dashed var(--accent);border-radius:10px;padding:12px;margin:14px 0;word-break:break-all;font-family:Consolas,monospace;font-size:13px;color:var(--ok)}
+.msg{color:var(--warn);font-size:13.5px;min-height:20px;margin-top:8px}
+.close{float:right;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer}
+code{background:var(--bg2);padding:2px 6px;border-radius:5px;color:var(--accent)}
+@media(max-width:640px){.nav nav{display:none}.nav{gap:8px}.nav .logo{font-size:15px;white-space:nowrap}.nav .btn{width:auto;padding:8px 10px;font-size:12px}.nav .lang-select{padding:7px 5px;font-size:11px;max-width:92px}.hero{padding:60px 0}.btn{width:100%;text-align:center}}
+@media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:32px}.terminal{transform:none;max-width:560px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo"><img src="/landing/logo-mark.svg" alt=""><span>Nous<span class="brand-accent">Link</span></span></div>
+    <nav>
+      <a href="#features">Возможности</a>
+      <a href="#how">Подключение</a>
+      <a href="#pricing">Тариф</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <select class="lang-select" id="languageSelect" aria-label="Язык сайта">
+      <option value="ru">RU</option><option value="en">EN</option><option value="zh">中文</option><option value="ko">한국어</option>
+    </select>
+    <a class="btn ghost small" href="/cabinet">Кабинет</a>
+    <button class="btn small js-register">Начать бесплатно</button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Бесплатный доступ открыт</span>
+      <h1>Подключите Nous <em>к своему инструменту</em></h1>
+      <p>Создайте ключ и сразу отправляйте запросы к <code>nous/welcome</code> через привычный OpenAI-совместимый API. Без оплаты и настройки платежей.</p>
+      <div class="hero-actions">
+        <button class="btn js-register">Получить бесплатный ключ</button>
+        <a class="btn ghost" href="#how">Как подключить</a>
+      </div>
+    </div>
+    <div class="terminal" aria-label="Пример подключения к API"><div class="terminal-head"><i></i><i></i><i></i></div><pre><span>POST</span> /v1/chat/completions
+Authorization: Bearer nb_••••••••
+
+{
+  "model": "nous/welcome",
+  "messages": [
+    {"role":"user","content":"Привет!"}
+  ]
+}</pre></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap g4 grid">
+    <div class="stat"><b>50</b><span>запросов в день бесплатно</span></div>
+    <div class="stat"><b>0 ₽</b><span>без оплаты и карты</span></div>
+    <div class="stat"><b>/v1</b><span>OpenAI-совместимый API</span></div>
+    <div class="stat"><b>1</b><span>ключ на пользователя</span></div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Простой доступ без лишних шагов</h2>
+    <p class="lead">Сейчас доступен бесплатный тариф. После регистрации ключ сразу активен — подключите его к OpenCode, скрипту или другому OpenAI-совместимому клиенту.</p>
+    <div class="grid g3">
+      <div class="card"><h3>Персональные ключи</h3><p>Каждому пользователю свой ключ. На диске хранится только соль и scrypt-хэш — сам ключ нельзя восстановить из файла.</p></div>
+      <div class="card"><h3>Бесплатно начать</h3><p>Без привязки карты. На старте доступно до 50 запросов в день на один ключ.</p></div>
+      <div class="card"><h3>Понятная квота</h3><p>Лимит обновляется каждый день. При его исчерпании API вернёт понятный ответ 429.</p></div>
+      <div class="card"><h3>Защита от 429</h3><p>Запросы сериализуются, учитывается retry_after, есть повторы и cooldown — общая квота не сгорает из-за параллельных вызовов.</p></div>
+      <div class="card"><h3>Работает везде</h3><p>Локальный режим для разработки и интернет-режим за HTTPS-прокси. Клиенту достаточно заменить baseURL и ключ.</p></div>
+      <div class="card"><h3>Управление ключом</h3><p>Персональный ключ можно использовать в нескольких проектах. Храните его как пароль и не публикуйте в коде.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Как это работает</h2>
+    <div class="steps">
+      <div class="step"><h3>Создайте ключ</h3><p>Создайте аккаунт в личном кабинете, подтвердите email и выпустите свой ключ.</p></div>
+      <div class="step"><h3>Сохраните его</h3><p>Скопируйте ключ — он показывается один раз. Не добавляйте его в публичный репозиторий.</p></div>
+      <div class="step"><h3>Подключите клиент</h3><p>Укажите API-адрес <code>/v1</code>, модель <code>nous/welcome</code> и ключ. Доступно 50 запросов в день.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <h2>Тарифы</h2>
+    <p class="lead">Сейчас работает бесплатный тариф. Платные планы появятся позже; оплату пока оформить нельзя.</p>
+    <div class="grid g3" id="plans"></div>
+  </div>
+</section>
+
+<section id="innovations">
+  <div class="wrap">
+    <h2>Создано для быстрого старта</h2>
+    <div class="grid g3">
+      <div class="card"><h3>Безопасное хранение</h3><p>Ключ показывается один раз, хранится как соль + scrypt-хэш, сравнение — constant-time.</p></div>
+      <div class="card"><h3>Ваш API-ключ</h3><p>Ключ привязывается к вашему аккаунту и защищает доступ к API.</p></div>
+      <div class="card"><h3>OpenAI-совместимый формат</h3><p>Используйте привычный endpoint чата и знакомые клиентские библиотеки.</p></div>
+      <div class="card"><h3>Сразу после регистрации</h3><p>Не нужно ждать подтверждения платежа или ручного одобрения ключа.</p></div>
+      <div class="card"><h3>Прозрачное ограничение</h3><p>Бесплатный лимит — до 50 запросов в сутки на ключ. Платные планы пока отключены.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Частые вопросы</h2>
+    <details><summary>Нужен ли ключ от Nous?</summary><p>Нет. Вы получаете ключ нашего сервиса; доступ к модели идёт через локальный шлюз.</p></details>
+    <details><summary>Какой клиент можно использовать?</summary><p>Любой OpenAI-совместимый: OpenCode, скрипты на Python/Node, curl. Достаточно указать endpoint <code>/v1</code> и ваш ключ.</p></details>
+    <details><summary>Что будет при исчерпании квоты?</summary><p>Сервер вернёт <code>429 quota_exceeded</code>. Дождитесь обновления бесплатного лимита на следующий день. Платные тарифы пока недоступны.</p></details>
+    <details><summary>Можно ли купить расширенный тариф?</summary><p>Пока нет. Сейчас доступен только бесплатный план; подключение платных тарифов появится позднее.</p></details>
+    <details><summary>Как отозвать ключ?</summary><p>Напишите в поддержку или используйте админ-API: установите флаг <code>disabled</code> в реестре ключей.</p></details>
+    <details><summary>Есть ли гарантия доступности?</summary><p>Сервис работает на общих ресурсах бесплатной модели и не даёт SLA. Для критичных задач используйте официальный аккаунт провайдера.</p></details>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Попробуйте Nous бесплатно</h2>
+    <p class="lead">Создайте ключ за несколько секунд и подключитесь к API.</p>
+    <button class="btn js-register">Получить API-ключ</button>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span id="footerLine">NousLink · API-доступ к nous/welcome · бесплатный тариф</span>
+    <div class="legal" id="legalNotice">Юридическое уведомление: использование бесплатной модели Nous в коммерческих целях может требовать разрешения провайдера. Перед запуском проверьте условия использования или перейдите на официальный ключ.</div>
+  </div>
+</footer>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-box">
+    <button class="close" id="closeModal" aria-label="Закрыть">×</button>
+    <h3 id="registerTitle">Регистрация пользователя</h3>
+    <p id="registerIntro" style="color:var(--muted);font-size:14px">Ключ сразу активирует бесплатный тариф: 50 запросов в день. Оплата не нужна.</p>
+    <label id="nameLabel" for="userName">Как к вам обращаться?</label>
+    <input id="userName" placeholder="Например, Алексей" maxlength="80" autocomplete="name" required>
+    <div style="margin-top:16px"><button class="btn" id="doRegister">Создать бесплатный ключ</button></div>
+    <div class="msg" id="msg"></div>
+    <div id="keyArea" class="hidden">
+      <div class="keybox" id="issuedKey"></div>
+      <button class="btn small ghost" id="copyKey">Скопировать ключ</button>
+      <div class="card" style="padding:14px"><b id="activePlanLabel" style="color:var(--ok)">Бесплатный тариф активен</b><p id="activePlanDetails" style="margin:6px 0 0;color:var(--muted)">50 запросов в день · модель nous/welcome · адрес API: <code>/v1</code></p></div>
+      <label id="exampleLabel" for="usageExample">Пример запроса</label><pre id="usageExample" style="white-space:pre-wrap;word-break:break-word;background:#0a1226;border:1px solid var(--line);border-radius:10px;padding:12px;color:#c9d6f5;font-size:12px"></pre>
+      <button class="btn small ghost" id="copyExample">Скопировать пример</button>
+      <p id="saveKeyNote" style="color:var(--muted);font-size:13px;margin-top:14px">Сохраните ключ сейчас. Платные планы подключим позже.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var API=window.PROVIDER_API_BASE||'',currentKey='',plansData={free:{name:'Free',requestsPerDay:50}},lang='ru';
+  var T={
+    ru:{title:'NousLink — бесплатный API-доступ к Nous',description:'Бесплатный OpenAI-совместимый API к nous/welcome. Зарегистрируйтесь и получите до 50 запросов в день.',languageLabel:'Язык сайта',nav:['Возможности','Подключение','Тариф','Вопросы'],start:'Начать бесплатно',badge:'Бесплатный доступ открыт',heroTitle:'Подключите Nous <em>к своему инструменту</em>',heroText:'Создайте ключ и сразу отправляйте запросы к nous/welcome через привычный OpenAI-совместимый API. Без оплаты и настройки платежей.',getKey:'Получить бесплатный ключ',howLink:'Как подключить',terminal:'POST /v1/chat/completions\nAuthorization: Bearer nb_••••••••\n\n{\n  "model": "nous/welcome",\n  "messages": [\n    {"role":"user","content":"Привет!"}\n  ]\n}',stats:['запросов в день бесплатно','без оплаты и карты','OpenAI-совместимый API','ключ на пользователя'],featuresTitle:'Простой доступ без лишних шагов',featuresLead:'Сейчас доступен бесплатный тариф. После регистрации ключ сразу активен — подключите его к OpenCode, скрипту или другому OpenAI-совместимому клиенту.',features:[['Персональные ключи','Каждому пользователю свой ключ. На диске хранится только соль и scrypt-хэш — сам ключ нельзя восстановить из файла.'],['Бесплатно начать','Без привязки карты. На старте доступно до 50 запросов в день на один ключ.'],['Понятная квота','Лимит обновляется каждый день. При его исчерпании API вернёт понятный ответ 429.'],['Защита от 429','Запросы сериализуются, учитывается retry_after, есть повторы и cooldown — параллельные запросы не расходуют квоту повторно.'],['Работает везде','OpenCode, Python, Node.js и любой OpenAI-совместимый клиент. Укажите адрес API и ключ.'],['Управление ключом','Персональный ключ можно использовать в проектах. Храните его как пароль и не публикуйте в коде.']],howTitle:'Как это работает',steps:[['Создайте ключ','Создайте аккаунт в личном кабинете, подтвердите email и выпустите свой ключ.'],['Сохраните его','Скопируйте ключ — он показывается один раз. Не добавляйте его в публичный репозиторий.'],['Подключите клиент','Укажите API-адрес /v1, модель nous/welcome и ключ. Доступно 50 запросов в день.']],pricingTitle:'Тарифы',pricingLead:'Сейчас работает бесплатный тариф. Платные планы появятся позже; оплату пока оформить нельзя.',available:'Доступен сейчас',free:'Бесплатный',forever:'навсегда',perDay:'{n} запросов в день',freeBullets:['Персональный API-ключ','OpenAI-совместимый доступ','Регистрация без оплаты'],freeButton:'Получить ключ',soon:'Скоро',soonBullets:['Расширенные лимиты','Персональный API-ключ','Детали тарифа появятся при запуске'],disabledPlans:'Платные планы пока отключены',features2Title:'Создано для быстрого старта',features2:[['Безопасное хранение','Ключ показывается один раз и хранится как соль + scrypt-хэш.'],['Ваш API-ключ','Ключ привязывается к вашему аккаунту и защищает доступ к API.'],['OpenAI-совместимый формат','Используйте привычный endpoint чата и знакомые клиентские библиотеки.'],['Сразу после регистрации','Не нужно ждать подтверждения платежа или ручного одобрения ключа.'],['Прозрачное ограничение','Бесплатный лимит — до 50 запросов в сутки на ключ. Платные планы пока отключены.']],faqTitle:'Частые вопросы',faq:[['Нужен ли ключ от Nous?','Нет. Вы получаете ключ нашего сервиса; доступ к модели идёт через шлюз NousLink.'],['Какой клиент можно использовать?','Любой OpenAI-совместимый: OpenCode, скрипты на Python или Node.js, curl. Укажите endpoint /v1 и ваш ключ.'],['Что будет при исчерпании квоты?','API вернёт 429 quota_exceeded. Дождитесь обновления бесплатного лимита на следующий день.'],['Можно ли купить расширенный тариф?','Пока нет. Сейчас доступен только бесплатный план; платные тарифы появятся позже.'],['Как отозвать ключ?','Владелец сервиса может отключить или заменить ключ в админ-панели.'],['Есть ли гарантия доступности?','Сервис использует общие ресурсы бесплатной модели и не предоставляет SLA.']],ctaTitle:'Попробуйте Nous бесплатно',ctaText:'Создайте ключ за несколько секунд и подключитесь к API.',ctaButton:'Получить API-ключ',footer:'NousLink · API-доступ к nous/welcome · бесплатный тариф',legal:'Использование бесплатной модели Nous в коммерческих целях может требовать разрешения провайдера. Проверьте условия использования перед запуском.',modalTitle:'Получить бесплатный доступ',modalIntro:'Ключ сразу активирует бесплатный тариф: 50 запросов в день. Оплата не нужна.',nameLabel:'Как к вам обращаться?',namePlaceholder:'Например, Алексей',createKey:'Создать бесплатный ключ',copyKey:'Скопировать ключ',activePlan:'Бесплатный тариф активен',activeDetails:'50 запросов в день · модель nous/welcome · адрес API: /v1',example:'Пример запроса',copyExample:'Скопировать пример',saveNote:'Сохраните ключ сейчас. Платные планы подключим позже.',close:'Закрыть',creating:'Создаём ключ…',emptyName:'Введите имя, чтобы создать ключ.',success:'Готово! Сохраните ключ — он показан один раз.',copied:'Ключ скопирован',exampleCopied:'Пример запроса скопирован',copyManual:'Скопируйте вручную',error:'Не удалось создать ключ. Проверьте соединение и попробуйте ещё раз.',rateLimit:'Слишком много регистраций. Попробуйте позже.',registrationOff:'Регистрация временно отключена.'},
+    en:{title:'NousLink — free API access to Nous',description:'Free OpenAI-compatible API for nous/welcome. Sign up for up to 50 requests per day.',nav:['Features','Setup','Pricing','FAQ'],start:'Start free',badge:'Free access is open',heroTitle:'Connect Nous <em>to your tools</em>',heroText:'Create a key and start sending requests to nous/welcome through a familiar OpenAI-compatible API. No payment or billing setup required.',getKey:'Get a free API key',howLink:'How to connect',terminal:'POST /v1/chat/completions\nAuthorization: Bearer nb_••••••••\n\n{\n  "model": "nous/welcome",\n  "messages": [\n    {"role":"user","content":"Hello!"}\n  ]\n}',stats:['free requests per day','no payment card required','OpenAI-compatible API','key per user'],featuresTitle:'Simple access, fewer steps',featuresLead:'The free plan is available now. Your key is active right after sign-up. Use it with OpenCode, a script, or any OpenAI-compatible client.',features:[['Personal API keys','Each user gets a separate key. Only a salt and scrypt hash are stored; the key cannot be recovered from storage.'],['Free to start','No payment card required. Get up to 50 requests per day per key.'],['Clear daily quota','Your limit resets each day. The API returns a clear 429 response when it is reached.'],['429 handling','Requests are queued and retried when appropriate to avoid wasting quota on parallel calls.'],['Works with your tools','Use OpenCode, Python, Node.js, or any OpenAI-compatible client. Set the API URL and your key.'],['Manage your key','Use your personal key across projects. Keep it private like a password.']],howTitle:'How it works',steps:[['Create a key','Enter a name and select “Get a free API key”. The free plan activates right away.'],['Save your key','Copy it now — it is shown only once. Never commit it to a public repository.'],['Connect your client','Set the API URL to /v1, model to nous/welcome, and add your key. Get 50 requests per day.']],pricingTitle:'Plans',pricingLead:'The free plan is available now. Paid plans are coming later and cannot be purchased yet.',available:'Available now',free:'Free',forever:'forever',perDay:'{n} requests per day',freeBullets:['Personal API key','OpenAI-compatible access','No payment required'],freeButton:'Get a key',soon:'Coming soon',soonBullets:['Higher limits','Personal API key','Plan details will be announced at launch'],disabledPlans:'Paid plans are not enabled yet',features2Title:'Built for a quick start',features2:[['Secure key storage','Keys are shown once and stored as a salt and scrypt hash.'],['Your API key','Your key is linked to your account and protects API access.'],['OpenAI-compatible format','Use a familiar chat endpoint and popular client libraries.'],['Active right after sign-up','No payment confirmation or manual approval is needed.'],['Clear usage limit','The free plan includes up to 50 requests per key each day. Paid plans are not enabled yet.']],faqTitle:'Frequently asked questions',faq:[['Do I need a Nous key?','No. You receive a NousLink API key; the gateway connects to the model for you.'],['Which clients can I use?','Any OpenAI-compatible client: OpenCode, Python or Node.js scripts, and curl. Set the /v1 endpoint and your key.'],['What happens when I reach the limit?','The API returns 429 quota_exceeded. Your free quota resets the next day.'],['Can I buy a larger plan?','Not yet. Only the free plan is available; paid plans will launch later.'],['How do I revoke a key?','The service owner can disable or rotate keys in the admin panel.'],['Is availability guaranteed?','The service uses shared free-model resources and does not provide an SLA.']],ctaTitle:'Try Nous for free',ctaText:'Create a key in seconds and connect to the API.',ctaButton:'Get an API key',footer:'NousLink · API access to nous/welcome · free plan',legal:'Commercial use of the free Nous model may require permission from its provider. Review the provider’s terms before launch.',modalTitle:'Get free access',modalIntro:'Your key activates the free plan immediately: 50 requests per day. No payment required.',nameLabel:'What should we call you?',namePlaceholder:'For example, Alex',createKey:'Create free API key',copyKey:'Copy key',activePlan:'Free plan active',activeDetails:'50 requests per day · model nous/welcome · API endpoint: /v1',example:'Example request',copyExample:'Copy example',saveNote:'Save your key now. Paid plans will come later.',close:'Close',creating:'Creating your key…',emptyName:'Enter a name to create a key.',success:'Done! Save your key — it is shown only once.',copied:'Key copied',exampleCopied:'Example request copied',copyManual:'Copy it manually',error:'Could not create a key. Check your connection and try again.',rateLimit:'Too many sign-ups. Please try again later.',registrationOff:'Sign-up is temporarily unavailable.'},
+    zh:{title:'NousLink — 免费使用 Nous API',description:'免费调用 nous/welcome 的 OpenAI 兼容 API。注册即可每天获得最多 50 次请求。',nav:['功能','接入方式','套餐','常见问题'],start:'免费开始',badge:'免费服务现已开放',heroTitle:'将 Nous <em>接入你的工具</em>',heroText:'创建 API 密钥，即可通过熟悉的 OpenAI 兼容 API 调用 nous/welcome。无需付款或设置支付方式。',getKey:'获取免费 API 密钥',howLink:'查看接入方式',terminal:'POST /v1/chat/completions\nAuthorization: Bearer nb_••••••••\n\n{\n  "model": "nous/welcome",\n  "messages": [\n    {"role":"user","content":"你好！"}\n  ]\n}',stats:['每日免费请求次数','无需付款或银行卡','OpenAI 兼容 API','每位用户一个密钥'],featuresTitle:'简单接入，几步即可开始',featuresLead:'目前开放免费套餐。注册后密钥立即生效，可用于 OpenCode、脚本或其他 OpenAI 兼容客户端。',features:[['个人 API 密钥','每位用户拥有独立密钥。系统只保存 salt 和 scrypt 哈希，无法从存储中还原密钥。'],['免费开始使用','无需绑定银行卡。每个密钥每天最多可请求 50 次。'],['清晰的每日额度','额度每天重置。达到上限后，API 会返回明确的 429 错误。'],['429 请求处理','请求会进入队列，并在适当情况下重试，减少并发调用造成的额度浪费。'],['兼容常用工具','支持 OpenCode、Python、Node.js 以及 OpenAI 兼容客户端，只需设置 API 地址和密钥。'],['管理你的密钥','个人密钥可用于多个项目。请像密码一样妥善保管。']],howTitle:'使用步骤',steps:[['创建密钥','填写名称并点击“获取免费 API 密钥”。免费套餐会立即生效。'],['保存密钥','请立即复制，密钥只显示一次。不要提交到公开代码仓库。'],['连接客户端','将 API 地址设为 /v1，模型设为 nous/welcome，并填入密钥。每天可请求 50 次。']],pricingTitle:'套餐',pricingLead:'目前仅开放免费套餐。付费套餐稍后推出，现在暂不可购买。',available:'现已开放',free:'免费',forever:'长期免费',perDay:'每天 {n} 次请求',freeBullets:['个人 API 密钥','兼容 OpenAI API','无需付款'],freeButton:'获取密钥',soon:'即将推出',soonBullets:['更高请求额度','个人 API 密钥','套餐详情将在上线时公布'],disabledPlans:'付费套餐尚未开放',features2Title:'为快速上手而设计',features2:[['安全存储密钥','密钥只显示一次，并以 salt 和 scrypt 哈希形式保存。'],['专属 API 密钥','密钥与账户关联，用于保护 API 访问。'],['兼容 OpenAI 格式','使用熟悉的聊天接口和常用客户端库。'],['注册后立即使用','无需等待付款确认或人工审核。'],['额度清晰透明','免费套餐每天每个密钥最多 50 次请求，付费套餐尚未开放。']],faqTitle:'常见问题',faq:[['需要 Nous 密钥吗？','不需要。你会获得 NousLink API 密钥，网关会为你连接模型。'],['支持哪些客户端？','支持 OpenCode、Python 或 Node.js 脚本、curl 等 OpenAI 兼容客户端。设置 /v1 地址和密钥即可。'],['额度用完后怎么办？','API 会返回 429 quota_exceeded。免费额度将在次日重置。'],['可以购买更高额度吗？','目前还不可以。现在只有免费套餐，付费套餐稍后开放。'],['如何撤销密钥？','服务管理员可以在管理面板中停用或轮换密钥。'],['服务有可用性保证吗？','服务使用共享的免费模型资源，目前不提供 SLA。']],ctaTitle:'免费体验 Nous',ctaText:'几秒钟创建密钥，立即连接 API。',ctaButton:'获取 API 密钥',footer:'NousLink · nous/welcome API 接入 · 免费套餐',legal:'将 Nous 免费模型用于商业用途可能需要获得服务提供方许可。上线前请查看服务条款。',modalTitle:'获取免费访问权限',modalIntro:'密钥创建后立即启用免费套餐：每天 50 次请求，无需付款。',nameLabel:'如何称呼你？',namePlaceholder:'例如：小明',createKey:'创建免费密钥',copyKey:'复制密钥',activePlan:'免费套餐已启用',activeDetails:'每天 50 次请求 · 模型 nous/welcome · API 地址：/v1',example:'请求示例',copyExample:'复制示例',saveNote:'请立即保存密钥。付费套餐稍后推出。',close:'关闭',creating:'正在创建密钥…',emptyName:'请输入名称以创建密钥。',success:'完成！密钥只显示一次，请立即保存。',copied:'密钥已复制',exampleCopied:'请求示例已复制',copyManual:'请手动复制',error:'无法创建密钥，请检查网络后重试。',rateLimit:'注册次数过多，请稍后再试。',registrationOff:'注册暂时不可用。'},
+    ko:{title:'NousLink — Nous API 무료 이용',description:'nous/welcome을 위한 무료 OpenAI 호환 API입니다. 가입하면 하루 최대 50회 요청할 수 있습니다.',nav:['기능','연결 방법','요금제','FAQ'],start:'무료로 시작',badge:'무료 이용 가능',heroTitle:'Nous를 <em>내 도구에 연결하세요</em>',heroText:'키를 만들고 익숙한 OpenAI 호환 API로 nous/welcome 요청을 보내세요. 결제나 결제 수단 설정이 필요 없습니다.',getKey:'무료 API 키 받기',howLink:'연결 방법 보기',terminal:'POST /v1/chat/completions\nAuthorization: Bearer nb_••••••••\n\n{\n  "model": "nous/welcome",\n  "messages": [\n    {"role":"user","content":"안녕하세요!"}\n  ]\n}',stats:['하루 무료 요청','결제 카드 불필요','OpenAI 호환 API','사용자별 키 1개'],featuresTitle:'간단한 연결, 빠른 시작',featuresLead:'현재 무료 요금제를 이용할 수 있습니다. 가입 직후 키가 활성화되며 OpenCode, 스크립트 또는 OpenAI 호환 클라이언트에서 사용할 수 있습니다.',features:[['개인 API 키','사용자마다 별도의 키를 제공합니다. 저장소에는 salt와 scrypt 해시만 보관되어 키를 복원할 수 없습니다.'],['무료로 시작','결제 카드가 필요 없습니다. 키 하나당 하루 최대 50회 요청할 수 있습니다.'],['명확한 일일 한도','한도는 매일 초기화됩니다. 한도에 도달하면 API가 429 오류를 반환합니다.'],['429 요청 처리','요청을 대기열에 넣고 필요 시 재시도해 동시 호출로 인한 한도 낭비를 줄입니다.'],['다양한 도구 지원','OpenCode, Python, Node.js 및 OpenAI 호환 클라이언트를 사용할 수 있습니다. API 주소와 키만 설정하세요.'],['키 관리','개인 키를 여러 프로젝트에서 사용할 수 있습니다. 비밀번호처럼 안전하게 보관하세요.']],howTitle:'이용 방법',steps:[['키 만들기','이름을 입력하고 “무료 API 키 받기”를 누르세요. 무료 요금제가 즉시 활성화됩니다.'],['키 저장하기','키는 한 번만 표시되므로 바로 복사하세요. 공개 저장소에 올리지 마세요.'],['클라이언트 연결','API 주소는 /v1, 모델은 nous/welcome으로 설정하고 키를 입력하세요. 하루 50회 이용할 수 있습니다.']],pricingTitle:'요금제',pricingLead:'현재 무료 요금제를 이용할 수 있습니다. 유료 요금제는 추후 출시되며 지금은 구매할 수 없습니다.',available:'현재 이용 가능',free:'무료',forever:'계속 무료',perDay:'하루 {n}회 요청',freeBullets:['개인 API 키','OpenAI 호환 액세스','결제 불필요'],freeButton:'키 받기',soon:'출시 예정',soonBullets:['더 높은 한도','개인 API 키','출시 시 요금제 안내'],disabledPlans:'유료 요금제는 아직 비활성화되어 있습니다',features2Title:'빠른 시작을 위해 설계',features2:[['안전한 키 저장','키는 한 번만 표시되며 salt와 scrypt 해시로 저장됩니다.'],['나만의 API 키','키는 계정에 연결되어 API 접근을 보호합니다.'],['OpenAI 호환 형식','익숙한 채팅 endpoint와 클라이언트 라이브러리를 사용하세요.'],['가입 즉시 사용','결제 확인이나 수동 승인을 기다릴 필요가 없습니다.'],['투명한 사용 한도','무료 요금제는 키당 하루 최대 50회입니다. 유료 요금제는 아직 비활성화되어 있습니다.']],faqTitle:'자주 묻는 질문',faq:[['Nous 키가 필요한가요?','아니요. NousLink API 키를 받으면 게이트웨이가 모델 연결을 처리합니다.'],['어떤 클라이언트를 사용할 수 있나요?','OpenCode, Python 또는 Node.js 스크립트, curl 등 OpenAI 호환 클라이언트를 사용할 수 있습니다. /v1 주소와 키를 설정하세요.'],['한도를 다 쓰면 어떻게 되나요?','API가 429 quota_exceeded를 반환합니다. 무료 한도는 다음 날 초기화됩니다.'],['더 높은 요금제를 구매할 수 있나요?','아직은 불가능합니다. 현재 무료 요금제만 제공되며 유료 요금제는 추후 출시됩니다.'],['키를 취소하려면 어떻게 하나요?','서비스 관리자가 관리자 패널에서 키를 비활성화하거나 교체할 수 있습니다.'],['서비스 가동 시간이 보장되나요?','공유 무료 모델 리소스를 사용하며 SLA는 제공하지 않습니다.']],ctaTitle:'Nous를 무료로 사용해 보세요',ctaText:'몇 초 만에 키를 만들고 API에 연결하세요.',ctaButton:'API 키 받기',footer:'NousLink · nous/welcome API · 무료 요금제',legal:'무료 Nous 모델을 상업적으로 이용하려면 제공업체의 허가가 필요할 수 있습니다. 시작하기 전에 이용 약관을 확인하세요.',modalTitle:'무료 이용 시작',modalIntro:'키가 생성되면 무료 요금제가 즉시 활성화됩니다. 하루 50회 요청할 수 있으며 결제는 필요 없습니다.',nameLabel:'어떻게 불러드릴까요?',namePlaceholder:'예: 민수',createKey:'무료 키 만들기',copyKey:'키 복사',activePlan:'무료 요금제 활성화됨',activeDetails:'하루 50회 요청 · 모델 nous/welcome · API 주소: /v1',example:'요청 예시',copyExample:'예시 복사',saveNote:'키를 지금 저장하세요. 유료 요금제는 추후 제공됩니다.',close:'닫기',creating:'키 생성 중…',emptyName:'키를 만들 이름을 입력하세요.',success:'완료되었습니다. 키는 한 번만 표시되니 저장하세요.',copied:'키를 복사했습니다',exampleCopied:'요청 예시를 복사했습니다',copyManual:'직접 복사해 주세요',error:'키를 만들 수 없습니다. 연결을 확인하고 다시 시도하세요.',rateLimit:'가입 요청이 많습니다. 잠시 후 다시 시도하세요.',registrationOff:'가입이 일시적으로 중단되었습니다.'}
+  };
+  function q(s){return document.querySelector(s)}
+  function brand(value){return String(value).replace(/NousLink/g,'NousLink')}
+  function setText(selector,value){var el=q(selector);if(el)el.textContent=value}
+  function setList(selector,rows){document.querySelectorAll(selector).forEach(function(el,i){if(rows[i]!=null)el.textContent=rows[i]})}
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function msg(value){q('#msg').textContent=value||''}
+  async function api(path,opts){var r=await fetch(API+path,opts);var j={};try{j=await r.json()}catch(e){}if(!r.ok){var error=new Error((j.error&&j.error.message)||('HTTP '+r.status));error.status=r.status;throw error}return j}
+  function renderPlans(plans){
+    plansData=plans||plansData;var host=q('#plans');if(!host)return;host.innerHTML='';var d=T[lang],p=plansData.free||{name:'Free',requestsPerDay:50};
+    var count=Number(p.requestsPerDay||50).toLocaleString(lang==='zh'?'zh-CN':lang==='ko'?'ko-KR':lang==='ru'?'ru-RU':'en-US');
+    var free=document.createElement('div');free.className='plan popular';
+    free.innerHTML='<span class="badge">'+d.available+'</span><h3>'+escapeHtml(d.free)+'</h3><div class="price free-price">0 <small>'+d.forever+'</small></div><ul><li>'+d.perDay.replace('{n}',count)+'</li>'+d.freeBullets.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><button class="btn js-register">'+d.freeButton+'</button>';host.appendChild(free);
+    ['Pro','Unlimited'].forEach(function(name){var el=document.createElement('div');el.className='plan soon';el.innerHTML='<h3>'+name+'</h3><div class="price">'+d.soon+'</div><ul>'+d.soonBullets.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><div class="soon-label">'+d.disabledPlans+'</div>';host.appendChild(el)});
+  }
+  function applyLanguage(code){
+    lang=T[code]?code:'ru';var d=T[lang];document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=brand(d.title);var meta=q('meta[name="description"]');if(meta)meta.content=d.description;
+    setList('.nav nav a',d.nav);setList('.nav .js-register',[d.start]);setText('.hero .eyebrow',d.badge);q('.hero h1').innerHTML=d.heroTitle;setText('.hero p',d.heroText);setList('.hero-actions .js-register',[d.getKey]);setText('.hero-actions .ghost',d.howLink);q('.terminal pre').textContent=d.terminal;setList('.stat span',d.stats);
+    setText('#features h2',d.featuresTitle);setText('#features .lead',d.featuresLead);document.querySelectorAll('#features .card').forEach(function(card,i){card.querySelector('h3').textContent=d.features[i][0];card.querySelector('p').textContent=d.features[i][1]});
+    setText('#how h2',d.howTitle);document.querySelectorAll('#how .step').forEach(function(step,i){step.querySelector('h3').textContent=d.steps[i][0];step.querySelector('p').textContent=d.steps[i][1]});
+    setText('#pricing h2',d.pricingTitle);setText('#pricing .lead',d.pricingLead);setText('#innovations h2',d.features2Title);document.querySelectorAll('#innovations .card').forEach(function(card,i){card.querySelector('h3').textContent=d.features2[i][0];card.querySelector('p').textContent=d.features2[i][1]});
+    setText('#faq h2',d.faqTitle);document.querySelectorAll('#faq details').forEach(function(item,i){item.querySelector('summary').textContent=d.faq[i][0];item.querySelector('p').textContent=brand(d.faq[i][1])});
+    setText('.cta h2',d.ctaTitle);setText('.cta .lead',d.ctaText);setList('.cta .js-register',[d.ctaButton]);setText('#footerLine',brand(d.footer));setText('#legalNotice',d.legal);
+    setText('#registerTitle',d.modalTitle);setText('#registerIntro',d.modalIntro);setText('#nameLabel',d.nameLabel);q('#userName').placeholder=d.namePlaceholder;setText('#doRegister',d.createKey);setText('#copyKey',d.copyKey);setText('#activePlanLabel',d.activePlan);setText('#activePlanDetails',d.activeDetails);setText('#exampleLabel',d.example);setText('#copyExample',d.copyExample);setText('#saveKeyNote',d.saveNote);q('#closeModal').setAttribute('aria-label',d.close);q('#languageSelect').setAttribute('aria-label',lang==='ru'?'Язык сайта':lang==='en'?'Site language':lang==='zh'?'网站语言':'사이트 언어');q('#languageSelect').value=lang;renderPlans(plansData);
+  }
+  function openModal(){msg('');currentKey='';q('#userName').value='';q('#modal').classList.remove('hidden');q('#keyArea').classList.add('hidden')}
+  function closeModal(){q('#modal').classList.add('hidden')}
+  document.addEventListener('click',function(e){if(e.target.classList&&e.target.classList.contains('js-register'))window.location.assign('/cabinet')});
+  q('#closeModal').addEventListener('click',closeModal);q('#modal').addEventListener('click',function(e){if(e.target===q('#modal'))closeModal()});
+  q('#languageSelect').addEventListener('change',function(){lang=this.value;try{localStorage.setItem('nouslink-language',lang)}catch(e){}applyLanguage(lang)});
+  q('#doRegister').addEventListener('click',async function(){var name=q('#userName').value.trim(),d=T[lang];if(!name){msg(d.emptyName);q('#userName').focus();return}msg(d.creating);this.disabled=true;try{var j=await api('/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:name})});currentKey=j.apiKey;q('#issuedKey').textContent=j.apiKey;q('#usageExample').textContent='curl '+(API||window.location.origin)+'/v1/chat/completions -H "Authorization: Bearer '+j.apiKey+'" -H "Content-Type: application/json" -d \'{"model":"nous/welcome","messages":[{"role":"user","content":"'+(lang==='zh'?'你好':lang==='ko'?'안녕하세요':lang==='en'?'Hello':'Привет')+'"}]}\'';q('#keyArea').classList.remove('hidden');msg(d.success)}catch(err){msg(err.status===429?d.rateLimit:err.status===403?d.registrationOff:d.error)}finally{this.disabled=false}});
+  q('#copyKey').addEventListener('click',function(){if(navigator.clipboard)navigator.clipboard.writeText(currentKey).then(function(){msg(T[lang].copied)}).catch(function(){msg(T[lang].copyManual)});else msg(T[lang].copyManual)});
+  q('#copyExample').addEventListener('click',function(){var value=q('#usageExample').textContent;if(navigator.clipboard)navigator.clipboard.writeText(value).then(function(){msg(T[lang].exampleCopied)}).catch(function(){msg(T[lang].copyManual)});else msg(T[lang].copyManual)});
+  var saved='ru';try{saved=localStorage.getItem('nouslink-language')||'ru'}catch(e){}applyLanguage(saved);api('/plans').then(function(j){if(j.plans){plansData=j.plans;renderPlans(plansData)}}).catch(function(){});
+})();
+</script>
+</body>
+</html>
