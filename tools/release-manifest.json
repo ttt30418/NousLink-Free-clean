@@ -1,0 +1,41 @@
+{
+  "files": [
+    ".gitignore",
+    "BOSSDESKTOP_CHEATSHEET.md",
+    "FIRST_RUN.md",
+    "README.md",
+    "README_PROVIDER.md",
+    "config.json",
+    "DESCRIPTION_AND_GUIDE.ru.md",
+    "DESCRIPTION_AND_GUIDE.en.md",
+    "DESCRIPTION_AND_GUIDE.zh-CN.md",
+    "DESCRIPTION_AND_GUIDE.ko.md",
+    "env.example.bat",
+    "gateway.js",
+    "opencode.json",
+    "package.json",
+    "restart_nouslink.bat",
+    "start_cloudflare_tunnel.bat",
+    "start_nouslink.bat",
+    "start_project.bat",
+    "start_nous_server_online.bat",
+    "stop_cloudflare_tunnel.bat",
+    "ПОЛНОЕ_ОПИСАНИЕ_И_ИНСТРУКЦИЯ.md",
+    "GUIDE_WITH_SCREENSHOTS.html",
+    "GUIDE_WITH_SCREENSHOTS.ru.md",
+    "GUIDE_WITH_SCREENSHOTS.en.md",
+    "GUIDE_WITH_SCREENSHOTS.zh-CN.md",
+    "GUIDE_WITH_SCREENSHOTS.ko.md"
+  ],
+  "directories": [
+    ".github/workflows",
+    "admin",
+    "cabinet",
+    "connect",
+    "landing",
+    "lib",
+    "screenshots",
+    "tests",
+    "tools"
+  ]
+}
