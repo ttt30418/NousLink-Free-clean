@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nous Provider — админ-панель</title>
+<style>
+:root{--bg:#0b1020;--side:#0e1630;--card:#151f3a;--line:#2a3863;--text:#e8eefc;--muted:#9aa9c8;--accent:#6ea8ff;--accent2:#9b7bff;--ok:#4dd4a0;--warn:#ffb25e;--bad:#ff6b81}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}
+a{color:var(--accent)}
+.hidden{display:none!important}
+.login{position:fixed;inset:0;background:radial-gradient(800px 400px at 50% 0%,#23336b,#0b1020 70%);display:grid;place-items:center;z-index:100}
+.login-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px;width:min(420px,92vw)}
+.login-box h1{font-size:22px;margin:0 0 6px}
+.login-box p{color:var(--muted);margin:0 0 18px}
+input,select{width:100%;background:#0a1226;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 12px}
+.btn{border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#081024}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.small{padding:6px 10px;font-size:12px}
+.btn.red{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.layout{display:flex;min-height:100vh}
+aside{width:210px;background:var(--side);border-right:1px solid var(--line);padding:20px 14px;flex-shrink:0}
+.brand{font-weight:800;font-size:17px;margin-bottom:22px;letter-spacing:.5px}
+.brand span{color:var(--accent)}
+aside button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--muted);padding:10px 12px;border-radius:9px;cursor:pointer;margin-bottom:4px}
+aside button:hover,aside button.active{background:var(--card);color:var(--text)}
+aside .logout{margin-top:24px;color:var(--bad)}
+main{flex:1;min-width:0;padding:22px 26px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.top h1{font-size:24px;margin:0;margin-right:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card b{display:block;font-size:28px;color:var(--accent)}
+.card span{color:var(--muted);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px;overflow:auto}
+.panel h2{font-size:17px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+tr:hover td{background:rgba(110,168,255,.05)}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.tag.pro{background:rgba(110,168,255,.18);color:var(--accent)}
+.tag.unlimited{background:rgba(155,123,255,.2);color:#c4a8ff}
+.tag.free{background:rgba(154,169,200,.15);color:var(--muted)}
+.tag.on{background:rgba(77,212,160,.15);color:var(--ok)}
+.tag.off{background:rgba(255,107,129,.15);color:var(--bad)}
+.row-actions{display:flex;gap:6px;align-items:center}
+.row-actions select{width:auto;padding:5px 8px;font-size:12px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.toolbar input{max-width:320px}.toolbar select{max-width:190px}
+.status-line{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--warn);display:inline-block}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.table-wrap{overflow:auto} .table-wrap table{min-width:720px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+pre{background:#0a1226;border:1px solid var(--line);border-radius:10px;padding:14px;max-height:460px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:12px;color:#c9d6f5}
+.note{color:var(--warn);font-size:12.5px}
+#toast{position:fixed;right:20px;bottom:20px;background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:12px 16px;z-index:90;display:none}
+@media(max-width:760px){.layout{display:block}aside{width:100%;position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;padding:8px;background:var(--side)}.brand{width:100%;margin:0 0 6px}aside button{width:auto;padding:8px}main{padding:14px}.top h1{font-size:20px}.panel{padding:13px}.toolbar input,.toolbar select{max-width:none;flex:1;min-width:150px}}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <form class="login-box" id="loginForm">
+    <h1>Nous Provider</h1>
+    <p>Введите токен владельца (переменная <code>BOSS_ADMIN_TOKEN</code>).</p>
+    <label for="token">Админ-токен</label>
+    <input id="token" type="password" placeholder="••••••••••••" autocomplete="off">
+    <div class="note" id="loginError" style="margin-top:10px"></div>
+    <button class="btn" type="submit" style="margin-top:16px;width:100%">Войти</button>
+  </form>
+</div>
+
+<div class="layout hidden" id="app">
+  <aside>
+    <div class="brand">NOUS<span>·</span>ADMIN</div>
+    <button data-view="overview" class="active">Обзор</button>
+    <button data-view="keys">Ключи</button>
+    <button data-view="payments">Платежи</button>
+    <button data-view="logs">Логи</button>
+    <button data-view="audit">Аудит</button>
+    <button data-view="settings">Окружение</button>
+    <button data-view="prompt">Промт модели</button>
+    <button id="logout" class="logout">Выйти</button>
+  </aside>
+  <main>
+    <div class="top">
+      <h1>Панель владельца</h1>
+      <div class="status-line"><i class="dot" id="serviceDot"></i><span id="serviceStatus">Проверяю шлюз…</span></div>
+      <label style="display:flex;align-items:center;gap:6px;color:var(--muted)"><input id="auto" type="checkbox" style="width:auto"> автообновление</label>
+      <button class="btn ghost small" id="refresh">Обновить</button>
+    </div>
+    <div id="toast"></div>
+
+    <section id="view-overview">
+      <div class="cards" id="statCards"></div>
+      <div class="panel"><h2>Тарифы</h2><div id="planCards" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
+      <div class="panel"><h2>Состояние интеграций</h2><div id="envCards" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
+    </section>
+
+    <section id="view-keys" class="hidden">
+      <div class="panel">
+        <div class="section-head"><h2>API-ключи</h2><div><button class="btn small" id="newKey">+ Создать ключ</button> <button class="btn ghost small" id="exportCsv">Экспорт CSV</button></div></div>
+        <div class="toolbar"><input id="keySearch" type="search" placeholder="Поиск по имени или ID" aria-label="Поиск API-ключа"><select id="keyFilter" aria-label="Фильтр по статусу"><option value="all">Все ключи</option><option value="active">Только активные</option><option value="disabled">Только отключённые</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Имя</th><th>Статус</th><th>Тариф</th><th>Запросов сегодня</th><th>Действия</th></tr></thead><tbody id="keysBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="view-payments" class="hidden">
+      <div class="panel"><h2>Платежи</h2><table><thead><tr><th>ID</th><th>Ключ</th><th>Тариф</th><th>Провайдер</th><th>Сумма</th><th>Статус</th><th>Создан</th></tr></thead><tbody id="paymentsBody"></tbody></table></div>
+    </section>
+
+    <section id="view-logs" class="hidden">
+      <div class="panel"><h2>Лог шлюза (последние строки)</h2><pre id="logsText">Загрузка…</pre></div>
+    </section>
+
+    <section id="view-audit" class="hidden">
+      <div class="panel"><h2>Действия владельца</h2><table><thead><tr><th>Время</th><th>Действие</th><th>Ключ</th><th>Тариф</th><th>Регистрация</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+    </section>
+
+    <section id="view-prompt" class="hidden">
+      <div class="panel">
+        <h2>Системный промт владельца</h2>
+        <p class="note">Подмешивается в каждый запрос к модели как системное сообщение. Изменения применяются сразу, без перезапуска шлюза.</p>
+        <textarea id="promptText" rows="12" style="width:100%;background:#0a1226;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:12px;font:inherit"></textarea>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn small" id="savePrompt">Сохранить</button>
+          <button class="btn ghost small" id="resetPrompt">Вернуть сохранённый</button>
+        </div>
+        <div class="note" id="promptStatus" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="hidden">
+      <div class="panel"><h2>Переменные окружения и безопасность</h2><div id="envTable"></div>
+        <p class="note">Секреты не отображаются — только факты наличия. Токен хранится в sessionStorage и исчезает при закрытии вкладки.</p>
+      </div>
+      <div class="panel"><h2>Самостоятельная регистрация</h2><p id="registrationStatus" class="note"></p><button class="btn small" id="toggleRegistration">Изменить</button></div>
+      <div class="panel"><h2>Данные проекта</h2><p class="note">Создаёт проверенную резервную копию SQLite в приватном каталоге данных.</p><button class="btn ghost small" id="createBackup">Создать резервную копию</button><span id="backupStatus" class="note" style="margin-left:10px"></span></div>
+      <div class="panel"><h2>Быстрые ссылки</h2>
+        <p><a href="/" target="_blank">Лендинг</a> · <a href="/health" target="_blank">/health</a> · <a href="/plans" target="_blank">/plans</a></p>
+        <p>Webhook ЮKassa: <code>/webhooks/yookassa</code> · Webhook Stripe: <code>/webhooks/stripe</code></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="login hidden" id="rotationDialog">
+  <div class="login-box"><h2>Новый API-ключ</h2><p class="note">Сохраните его сейчас. После закрытия окна ключ нельзя будет показать снова.</p><textarea id="rotatedKey" rows="4" readonly style="width:100%;background:#0a1226;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:12px;overflow-wrap:anywhere"></textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="copyRotatedKey">Копировать</button><button class="btn ghost" id="closeRotation">Закрыть</button></div></div>
+</div>
+
+<div class="login hidden" id="createKeyDialog">
+  <form class="login-box" id="createKeyForm"><h2>Новый API-ключ</h2><p class="note">Ключ будет показан один раз — сохраните его после создания.</p><label for="newKeyName">Имя ключа</label><input id="newKeyName" maxlength="80" required placeholder="Например: рабочий ноутбук"><label for="newKeyPlan" style="display:block;margin-top:12px">Тариф</label><select id="newKeyPlan" style="margin-top:5px"><option value="free">Бесплатный</option></select><div style="display:flex;gap:8px;margin-top:16px"><button class="btn" type="submit">Создать</button><button class="btn ghost" type="button" id="cancelCreateKey">Отмена</button></div><div class="note" id="createKeyError" style="margin-top:10px"></div></form>
+</div>
+
+<script>
+(function(){
+  var TOKEN_KEY='nous_admin_token', token=sessionStorage.getItem(TOKEN_KEY)||'', timer=null, state={}, promptDirty=false;
+  function $(s){return document.querySelector(s)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){e.style.display='none'},2500)}
+  async function api(path, opts){
+    opts=opts||{}; opts.headers=opts.headers||{}; opts.headers.Authorization='Bearer '+token;
+    if(opts.body && typeof opts.body!=='string'){opts.headers['content-type']='application/json';opts.body=JSON.stringify(opts.body)}
+    var r=await fetch(path,opts); var j={}; try{j=await r.json()}catch(e){}
+    if(r.status===401||r.status===403){showLogin('Токен не принят. Проверьте BOSS_ADMIN_TOKEN.');throw new Error('unauthorized')}
+    if(!r.ok) throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+    return j;
+  }
+  function showLogin(err){$('#app').classList.add('hidden');$('#login').classList.remove('hidden');if(err)$('#loginError').textContent=err;if(timer){clearInterval(timer);timer=null}}
+  function showApp(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden')}
+  function renderStats(s){
+    $('#statCards').innerHTML=''+
+      card(s.keys,'API-ключей')+card(s.paidAccounts,'Платных аккаунтов')+card(s.requestsToday,'Запросов сегодня')+card(s.payments,'Платежей');
+    $('#planCards').innerHTML=Object.keys(s.plans||{}).map(function(id){var p=s.plans[id];return '<span class="tag '+id+'" style="font-size:13px;padding:8px 12px">'+esc(p.name)+' · '+(p.requestsPerDay?p.requestsPerDay+'/день':'без лимита')+'</span>'}).join('');
+  }
+  function card(v,label){return '<div class="card"><b>'+esc(v)+'</b><span>'+esc(label)+'</span></div>'}
+  function renderKeys(d){
+    state.keys=d.keys||[];
+    var needle=$('#keySearch').value.trim().toLowerCase(), filter=$('#keyFilter').value;
+    var visible=state.keys.filter(function(k){var matches=!needle||(String(k.name||'').toLowerCase().indexOf(needle)>=0||String(k.id||'').toLowerCase().indexOf(needle)>=0);return matches&&(filter==='all'||(filter==='disabled'?k.disabled:!k.disabled))});
+    var rows=visible.map(function(k){return '<tr><td><code>'+esc(k.id)+'</code></td><td>'+esc(k.name||'—')+'</td>'+ 
+      '<td><span class="tag '+(k.disabled?'off':'on')+'">'+(k.disabled?'отключён':'активен')+'</span></td>'+
+      '<td><span class="tag '+esc(k.plan||'free')+'">'+esc(k.plan||'free')+'</span></td><td>'+esc(k.usedToday||0)+'</td>'+
+      '<td><div class="row-actions"><select data-plan="'+esc(k.id)+'">'+
+      ['free'].map(function(p){return '<option value="'+p+'"'+(p===(k.plan||'free')?' selected':'')+'>'+p+'</option>'}).join('')+'</select>'+
+      '<button class="btn small" data-setplan="'+esc(k.id)+'">Применить</button>'+
+      '<button class="btn small '+(k.disabled?'ghost':'red')+'" data-toggle="'+esc(k.id)+'" data-disabled="'+(k.disabled?'true':'false')+'">'+(k.disabled?'Включить':'Отключить')+'</button>'+(!k.disabled?'<button class="btn small" data-rotate="'+esc(k.id)+'">Заменить</button>':'')+'</div></td></tr>'}).join('');
+    $('#keysBody').innerHTML=rows||'<tr><td colspan="6">'+(state.keys.length?'По заданным условиям ничего не найдено':'Ключей пока нет')+'</td></tr>';
+  }
+  function renderPayments(d){
+    var p=d.payments||{};
+    var rows=Object.keys(p).map(function(id){var x=p[id];return '<tr><td><code>'+esc(id)+'</code></td><td>'+esc(x.keyId||'')+'</td><td>'+esc(x.plan||'')+'</td><td>'+esc(x.provider||'')+'</td><td>'+esc(x.amount||'')+' '+esc(x.currency||'')+'</td><td><span class="tag '+(x.status==='succeeded'?'on':'free')+'">'+esc(x.status||'pending')+'</span></td><td>'+esc((x.createdAt||'').slice(0,19).replace('T',' '))+'</td></tr>'}).join('');
+    $('#paymentsBody').innerHTML=rows||'<tr><td colspan="7">Платежей пока нет</td></tr>';
+  }
+  function renderEnv(d){
+    state.registrationEnabled=d.registrationEnabled!==false;
+    $('#registrationStatus').textContent=state.registrationEnabled?'Регистрация включена':'Регистрация отключена';
+    $('#toggleRegistration').textContent=state.registrationEnabled?'Выключить регистрацию':'Включить регистрацию';
+    var rows=[['Supabase Auth',d.onlineAuthConfigured],['Админ-токен',d.adminTokenConfigured],['Регистрация',d.registrationEnabled],['Хост',d.host],['Порт',d.port],['Модель',d.model]];
+    $('#envTable').innerHTML='<table><thead><tr><th>Параметр</th><th>Значение</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+(typeof r[1]==='boolean'?'<span class="tag '+(r[1]?'on':'off')+'">'+(r[1]?'настроено':'не задано')+'</span>':esc(r[1]))+'</td></tr>'}).join('')+'</tbody></table>';
+    $('#envCards').innerHTML=rows.slice(0,4).map(function(r){return '<span class="tag '+(r[1]?'on':'off')+'" style="font-size:13px;padding:8px 12px">'+esc(r[0])+': '+(r[1]?'да':'нет')+'</span>'}).join('');
+  }
+  function renderAudit(d){
+    var rows=(d.events||[]).map(function(x){return '<tr><td>'+esc((x.timestamp||'').slice(0,19).replace('T',' '))+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.keyId||'')+'</td><td>'+esc(x.plan||'')+'</td><td>'+esc(x.enabled==null?'':(x.enabled?'включено':'отключено'))+'</td></tr>'}).join('');
+    $('#auditBody').innerHTML=rows||'<tr><td colspan="5">Записей пока нет</td></tr>';
+  }
+  async function load(){
+    if(!token)return;
+    try{
+      try { var health=await fetch('/health',{cache:'no-store'});var h=await health.json();$('#serviceDot').className='dot '+(health.ok&&h.ok?'ok':'bad');$('#serviceStatus').textContent=health.ok?'Шлюз работает · '+h.host+':'+h.port:'Шлюз отвечает с ошибкой'; }
+      catch(e){$('#serviceDot').className='dot bad';$('#serviceStatus').textContent='Шлюз недоступен'}
+      var res=await Promise.allSettled([
+        api('/admin/stats'),api('/admin/keys'),api('/admin/payments'),api('/admin/logs'),api('/admin/env'),api('/admin/prompt'),api('/admin/audit')
+      ]);
+      if(res[0].status==='fulfilled')renderStats(res[0].value);
+      if(res[1].status==='fulfilled')renderKeys(res[1].value);
+      if(res[2].status==='fulfilled')renderPayments(res[2].value);
+      if(res[3].status==='fulfilled')$('#logsText').textContent=res[3].value.text||'(пусто)';
+      if(res[4].status==='fulfilled')renderEnv(res[4].value);
+      if(res[5].status==='fulfilled' && !promptDirty) $('#promptText').value=res[5].value.prompt||'';
+      if(res[6].status==='fulfilled')renderAudit(res[6].value);
+    }catch(e){}
+  }
+  function switchView(v){
+    ['overview','keys','payments','logs','audit','settings','prompt'].forEach(function(x){$('#view-'+x).classList.toggle('hidden',x!==v)});
+    document.querySelectorAll('aside button[data-view]').forEach(function(b){b.classList.toggle('active',b.dataset.view===v)});
+  }
+
+  $('#loginForm').addEventListener('submit',function(e){e.preventDefault();token=$('#token').value.trim();sessionStorage.setItem(TOKEN_KEY,token);$('#loginError').textContent='';showApp();load()});
+  $('#logout').addEventListener('click',function(){sessionStorage.removeItem(TOKEN_KEY);token='';showLogin()});
+  $('#refresh').addEventListener('click',function(){load();toast('Обновлено')});
+  $('#auto').addEventListener('change',function(){if(timer){clearInterval(timer);timer=null}if(this.checked)timer=setInterval(load,30000)});
+  $('#keySearch').addEventListener('input',function(){renderKeys({keys:state.keys||[]})});
+  $('#keyFilter').addEventListener('change',function(){renderKeys({keys:state.keys||[]})});
+  $('#newKey').addEventListener('click',function(){$('#newKeyName').value='';$('#createKeyError').textContent='';$('#createKeyDialog').classList.remove('hidden');$('#newKeyName').focus()});
+  $('#cancelCreateKey').addEventListener('click',function(){$('#createKeyDialog').classList.add('hidden')});
+  $('#createKeyForm').addEventListener('submit',async function(e){e.preventDefault();var button=this.querySelector('button[type="submit"]');button.disabled=true;$('#createKeyError').textContent='';try{var result=await api('/admin/key/create',{method:'POST',body:{name:$('#newKeyName').value.trim(),plan:$('#newKeyPlan').value}});$('#createKeyDialog').classList.add('hidden');$('#rotatedKey').value=result.apiKey;$('#rotationDialog').classList.remove('hidden');$('#rotatedKey').focus();$('#rotatedKey').select();toast('Ключ создан');load()}catch(err){$('#createKeyError').textContent=err.message}finally{button.disabled=false}});
+  $('#createBackup').addEventListener('click',async function(){var button=this;button.disabled=true;$('#backupStatus').textContent='Создаю…';try{var result=await api('/admin/backup',{method:'POST'});$('#backupStatus').textContent='Готово: '+result.file;toast('Резервная копия создана');}catch(e){$('#backupStatus').textContent=e.message}finally{button.disabled=false}});
+  document.querySelectorAll('aside button[data-view]').forEach(function(b){b.addEventListener('click',function(){switchView(b.dataset.view)})});
+
+  document.addEventListener('click',async function(e){
+    var t=e.target, id;
+    if(id=t.dataset&&t.dataset.toggle){
+      try{await api('/admin/key/update',{method:'POST',body:{keyId:id,disabled:t.dataset.disabled==='true'?false:true}});toast('Статус обновлён');load()}catch(err){toast(err.message)}
+    }
+    if(id=t.dataset&&t.dataset.setplan){
+      var sel=document.querySelector('select[data-plan="'+id+'"]');
+      if(!sel)return;
+      try{await api('/admin/key/update',{method:'POST',body:{keyId:id,plan:sel.value}});toast('Тариф применён');load()}catch(err){toast(err.message)}
+    }
+    if(id=t.dataset&&t.dataset.rotate){
+      if(!confirm('Старый ключ будет сразу отключён. Новый ключ покажется один раз. Продолжить?'))return;
+      try{
+        var result=await api('/admin/key/rotate',{method:'POST',body:{keyId:id}});
+        $('#rotatedKey').value=result.apiKey;
+        $('#rotationDialog').classList.remove('hidden');
+        $('#rotatedKey').focus();$('#rotatedKey').select();load();
+      }catch(err){toast(err.message)}
+    }
+  });
+
+  $('#toggleRegistration').addEventListener('click',async function(){
+    var enabled=!state.registrationEnabled;
+    try{await api('/admin/registration',{method:'POST',body:{enabled:enabled}});state.registrationEnabled=enabled;$('#registrationStatus').textContent=enabled?'Регистрация включена':'Регистрация отключена';this.textContent=enabled?'Выключить регистрацию':'Включить регистрацию';toast('Настройка регистрации изменена');load()}catch(err){toast(err.message)}
+  });
+  $('#copyRotatedKey').addEventListener('click',async function(){
+    try{await navigator.clipboard.writeText($('#rotatedKey').value);toast('Ключ скопирован')}catch(e){$('#rotatedKey').focus();$('#rotatedKey').select();toast('Выделите ключ и скопируйте его вручную')}
+  });
+  $('#closeRotation').addEventListener('click',function(){$('#rotatedKey').value='';$('#rotationDialog').classList.add('hidden')});
+
+  $('#exportCsv').addEventListener('click',function(){
+    var rows=[['id','name','disabled','plan','usedToday']].concat((state.keys||[]).map(function(k){return [k.id,k.name,k.disabled?'1':'0',k.plan||'free',k.usedToday||0]}));
+    var csv='\ufeff'+rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(';')}).join('\n');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='nous-keys.csv';a.click();URL.revokeObjectURL(a.href);
+  });
+
+  $('#promptText').addEventListener('input',function(){promptDirty=true});
+  $('#savePrompt').addEventListener('click',async function(){
+    try{
+      var j=await api('/admin/prompt',{method:'POST',body:{prompt:$('#promptText').value}});
+      promptDirty=false;
+      $('#promptStatus').textContent='Сохранено ('+j.length+' символов)';
+      toast('Промт сохранён');
+    }catch(e){$('#promptStatus').textContent=e.message}
+  });
+  $('#resetPrompt').addEventListener('click',async function(){
+    try{
+      var j=await api('/admin/prompt');
+      $('#promptText').value=j.prompt||'';promptDirty=false;$('#promptStatus').textContent='';
+    }catch(e){$('#promptStatus').textContent=e.message}
+  });
+
+  if(token){showApp();load()}
+})();
+</script>
+</body>
+</html>
+
