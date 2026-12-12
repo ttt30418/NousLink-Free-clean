@@ -1,58 +1,58 @@
-﻿# NousLink — инструкция оператора
+﻿# NousLink — Operator Guide
 
-## Онлайн-регистрация и вход
+## Online registration and sign-in
 
-NousLink использует Supabase Auth для регистрации и проверки пользователя. Создайте project в Supabase, включите Email provider, настройте подтверждение email по требованиям сервиса и добавьте Redirect URLs `http://127.0.0.1:8787/cabinet` и `http://localhost:8787/cabinet`. Для публичного HTTPS домена добавьте точный URL `https://ваш-домен/cabinet` и задайте Site URL на корень домена. Supabase возвращает access token; сервер NousLink проверяет его запросом к Auth API и связывает Supabase user ID с одним API-ключом. Пароль Supabase не передаётся серверу NousLink.
+NousLink uses Supabase Auth to register and verify users. Create a Supabase project, enable the Email provider, configure email confirmation according to your service policy, and add `http://127.0.0.1:8787/cabinet` and `http://localhost:8787/cabinet` to Redirect URLs. For a public HTTPS domain, add the exact URL `https://your-domain/cabinet` and set the Site URL to the domain root. Supabase returns an access token; the NousLink server verifies it through the Auth API and links the Supabase user ID to one API key. The Supabase password is never sent to the NousLink server.
 
-В `env.local.bat` задайте `SUPABASE_URL` и публичный `SUPABASE_ANON_KEY` (или publishable key, если он поддержан настройками проекта). Никогда не задавайте service-role/secret key. Это поле публично отправляется браузеру кабинета и не является секретом.
+Set `SUPABASE_URL` and the public `SUPABASE_ANON_KEY` (or a publishable key, if supported by your project) in `env.local.bat`. Never use a service-role/secret key. This value is sent publicly to the cabinet browser and is not a secret.
 
-После перезапуска откройте `/cabinet`, зарегистрируйтесь, подтвердите адрес почты при запросе Supabase и войдите. Повторный email покажет подсказку войти или восстановить пароль. Ссылка «Забыли пароль?» отправляет recovery-письмо; после перехода по нему задайте новый пароль в кабинете. Затем создайте API-ключ. Пользовательский ключ показывается только при выпуске. Для замены используйте «Выпустить новый ключ»: предыдущий ключ будет немедленно отключён, баланс и квота перенесутся.
+After restarting, open `/cabinet`, sign up, confirm your email if Supabase requests it, and sign in. If the email is already registered, the cabinet will offer sign-in or password recovery. **Forgot password?** sends a recovery email; follow its link to set a new password in the cabinet. Then create an API key. The user's key is shown only when issued. To replace it, select **Issue new key**; the previous key is revoked immediately, while the balance and quota are transferred.
 
-Если Supabase требует подтверждение адреса, после регистрации появится сообщение проверить почту. Для входа используйте тот же email/password. Пароль и его восстановление обслуживает Supabase; NousLink не хранит пароль.
+If Supabase requires email confirmation, a message to check your inbox appears after registration. Sign in with the same email and password. Supabase handles passwords and recovery; NousLink does not store passwords.
 
-## Баланс и обновление
+## Balance and renewals
 
-При первом выпуске ключа выдаётся 50 кредитов. Каждую полночь UTC баланс увеличивается ещё на 50 независимо от остатка. Неиспользованный баланс сохраняется без срока сгорания; лимита накопления нет. Таймер кабинета показывает время до следующего UTC начисления и обновляет баланс автоматически.
+The first issued key receives 50 credits. At every UTC midnight, another 50 are added regardless of the remaining balance. Unused credits never expire, and there is no accumulation cap. The cabinet countdown shows the next UTC renewal and refreshes the balance automatically.
 
-Каждый успешно завершённый chat completion расходует один запрос независимо от длины ответа. Запрос резервируется до выполнения. Ошибка upstream, некорректный запрос, таймаут очереди или незавершённый SSE-поток освобождают резерв. Параллельные запросы учитываются при проверке доступного остатка, чтобы не допустить расходования сверх баланса.
+Each successfully completed chat completion consumes one request, regardless of response length. A request is reserved before execution. An upstream error, invalid request, queue timeout, or incomplete SSE stream releases the reservation. Concurrent requests are included in balance checks to prevent overspending.
 
-Дополнительно действуют лимит регистрации 5 новых аккаунтов/IP/час и IP-лимит API 120 запросов/минуту. Ограничения upstream Nous общие для всех пользователей и не контролируются NousLink.
+Additional limits: 5 new registrations per IP address per hour and 120 API requests per IP address per minute. Upstream Nous limits are shared by all users and are not controlled by NousLink.
 
 ## API
 
-- `GET /plans` — единственный план `free`, `requestsPerDay: 50`; `billingEnabled: false`.
-- `POST /register` — выпуск одного API-ключа на проверенного Supabase-пользователя; заголовок `Authorization: Bearer <Supabase access token>`.
-- `GET /cabinet/data` — личный профиль, остаток, время следующего начисления и статус API-ключа; требуется Supabase access token.
-- `POST /cabinet/key/rotate` — заменить собственный API-ключ; Supabase access token.
-- `GET /account` — информация по API-ключу; `Authorization: Bearer <NousLink API key>`.
-- `GET /v1/models` — модель `nous/welcome`; нужен API-ключ.
-- `POST /v1/chat/completions` — обычный или SSE streaming chat completion; нужен API-ключ.
-- `GET /health`, `GET /ready` — локальное состояние шлюза/сессии. `/ready` не проверяет фактическую доступность inference upstream.
-- `POST /checkout` и платежные webhooks выключены.
+- `GET /plans` — the only plan, `free`, with `requestsPerDay: 50`; `billingEnabled: false`.
+- `POST /register` — issue one API key to a verified Supabase user; requires `Authorization: Bearer <Supabase access token>`.
+- `GET /cabinet/data` — user profile, balance, next renewal time, and API key status; requires a Supabase access token.
+- `POST /cabinet/key/rotate` — replace the user's API key; requires a Supabase access token.
+- `GET /account` — API key information; requires `Authorization: Bearer <NousLink API key>`.
+- `GET /v1/models` — the `nous/welcome` model; requires an API key.
+- `POST /v1/chat/completions` — regular or SSE-streamed chat completion; requires an API key.
+- `GET /health`, `GET /ready` — local gateway/session status. `/ready` does not verify actual inference upstream availability.
+- `POST /checkout` and payment webhooks are disabled.
 
-Пример запроса к модели:
+Example model request:
 
 ```bash
-curl https://ваш-домен/v1/chat/completions \
-  -H 'Authorization: Bearer ВАШ_NOUSLINK_API_KEY' \
+curl https://your-domain/v1/chat/completions \
+  -H 'Authorization: Bearer YOUR_NOUSLINK_API_KEY' \
   -H 'Content-Type: application/json' \
-  -d '{"model":"nous/welcome","messages":[{"role":"user","content":"Привет"}]}'
+  -d '{"model":"nous/welcome","messages":[{"role":"user","content":"Hello"}]}'
 ```
 
-URL для OpenAI-compatible клиента: `https://ваш-домен/v1`; модель: `nous/welcome`. API-ключ выдаётся NousLink, а Supabase access token используется только для входа в кабинет и управления собственным ключом.
+OpenAI-compatible client URL: `https://your-domain/v1`; model: `nous/welcome`. The API key is issued by NousLink. A Supabase access token is used only to sign in to the cabinet and manage the user's own key.
 
-## Локальный запуск
+## Local startup
 
-1. Требуются Windows 10/11 и Node.js 22.13+.
-2. Скопируйте `env.example.bat` в `env.local.bat`, заполните Supabase URL и anon/publishable key.
-3. Запустите `start_nouslink.bat`; откройте `http://127.0.0.1:8787/cabinet`.
-4. Если нужен OpenCode, настройте его CLI и запустите `start_project.bat`.
+1. Windows 10/11 and Node.js 22.13 or later are required.
+2. Copy `env.example.bat` to `env.local.bat` and fill in the Supabase URL and anon/publishable key.
+3. Run `start_nouslink.bat`; open `http://127.0.0.1:8787/cabinet`.
+4. If you need OpenCode, configure its CLI and run `start_project.bat`.
 
-Обычный локальный OpenCode конфиг использует `local-gateway` на loopback. Он предназначен для личного локального использования и не считает квоту связанного онлайн-аккаунта. Локальный фиксированный ключ не работает в online/tunnel режиме.
+The regular local OpenCode configuration uses `local-gateway` over loopback. It is intended for personal local use and does not count toward an online account's quota. The fixed local key does not work in online/Tunnel mode.
 
-## Публичное развёртывание
+## Public deployment
 
-Для обычного сервера задайте `BOSS_ADMIN_TOKEN` длиной минимум 32 символа и запускайте `start_nous_server_online.bat` только за TLS reverse proxy. Пример Caddy:
+For a regular server, set `BOSS_ADMIN_TOKEN` to a value at least 32 characters long and run `start_nous_server_online.bat` only behind a TLS reverse proxy. Caddy example:
 
 ```caddyfile
 api.example.com {
@@ -60,47 +60,45 @@ api.example.com {
 }
 ```
 
-Закройте firewall-доступ к 8787 из интернета; снаружи публикуйте только HTTPS.
+Block firewall access to port 8787 from the internet; expose only HTTPS externally.
 
-Для Cloudflare Tunnel задайте тот же `BOSS_ADMIN_TOKEN` и запустите `start_cloudflare_tunnel.bat`. Скрипт использует `cloudflared` (при необходимости скачивает официальный Windows релиз и сверяет SHA-256), поднимает gateway с выключенным локальным обходом и выдаёт локальную страницу конфигурации для клиента. URL быстрого tunnel может меняться после перезапуска. Остановить его можно через `stop_cloudflare_tunnel.bat`. Файлы `connect-key.json`, `connect-data.json` и `connect-details.html` содержат личный API-ключ — храните их как секрет.
+For Cloudflare Tunnel, set the same `BOSS_ADMIN_TOKEN` and run `start_cloudflare_tunnel.bat`. The script uses `cloudflared` (if needed, it downloads the official Windows release and verifies its SHA-256 hash), starts the gateway with the local bypass disabled, and creates a local client configuration page. A quick Tunnel URL may change after a restart. Stop it with `stop_cloudflare_tunnel.bat`. The files `connect-key.json`, `connect-data.json`, and `connect-details.html` contain a private API key—keep them secret.
 
-## Админ-панель
+## Admin panel
 
-Откройте `/admin`, введите `BOSS_ADMIN_TOKEN`. Панель показывает статистику, каталог ключей, параметры среды, логи и аудит; позволяет выпускать/отключать/вращать ключи, переключать саморегистрацию, редактировать общий системный prompt и создавать backup. Сам API панели защищён токеном; страница входа может быть открыта без него. Токен хранится в `sessionStorage` вкладки.
+Open `/admin` and enter `BOSS_ADMIN_TOKEN`. The panel shows statistics, the key directory, environment settings, logs, and audit history. It can issue, disable, and rotate keys; toggle public registration; edit the shared system prompt; and create a backup. The panel API is protected by the token, although the sign-in page itself can be opened without one. The token is stored in the tab's `sessionStorage`.
 
-Актуальная админ-панель не имеет отдельных Supabase-функций управления пользователями: удаление/блокировка пользователя выполняется в Supabase Dashboard. Для блокировки API доступа также отключите связанный ключ в NousLink.
+The current admin panel does not include Supabase user-management functions. Delete or block users in the Supabase Dashboard. To block API access as well, disable the linked key in NousLink.
 
-## Настройки и хранение
+## Settings and storage
 
-`config.json` задаёт план и ограничения. В данной сборке оставлен только `free`, 50 новых запросов в сутки и `billing.enabled: false`. Ключи, аккаунты, балансы, резервации и платежные данные хранятся в SQLite в отдельных записях, а журнал аудита — в отдельной таблице с хранением последних 2000 событий. Переход со старого KV-формата выполняется автоматически при первом чтении документа. API-секреты хранятся только в виде соли + scrypt hash. Upstream Nous session и Tunnel credentials содержат секреты.
+`config.json` defines plans and limits. This build has only the `free` plan, 50 new requests per day, and `billing.enabled: false`. Keys, accounts, balances, reservations, and payment data are stored in separate SQLite records; the audit log is stored in a separate table with the latest 2,000 events retained. Legacy KV-format state is migrated automatically when a document is first read. API secrets are stored only as a salt plus a scrypt hash. The upstream Nous session and Tunnel credentials contain secrets.
 
-Каталог данных по умолчанию: `%LOCALAPPDATA%\NousLink\data`. Windows ACL ограничивает его текущим пользователем и SYSTEM. Секреты конфигурации задаются в `env.local.bat`, который при первом запуске копируется в защищённый каталог. Не коммитьте `env.local.bat` и не публикуйте каталог данных.
+Default data directory: `%LOCALAPPDATA%\NousLink\data`. Windows ACLs restrict access to the current user and SYSTEM. Configuration secrets are set in `env.local.bat`, which is copied to the protected directory on first launch. Do not commit `env.local.bat` or publish the data directory.
 
-Переменные:
-
-| Имя | Назначение |
+| Variable | Purpose |
 |---|---|
-| `SUPABASE_URL` | URL Auth project |
-| `SUPABASE_ANON_KEY` | публичный anon/publishable key; не service-role key |
-| `BOSS_ADMIN_TOKEN` | владелец, обязателен для online/tunnel, от 32 символов |
-| `BOSS_HOST`, `BOSS_PORT` | интерфейс и порт; default `127.0.0.1:8787` |
-| `NOUSBRIDGE_DATA_DIR` | переопределение каталога данных (старое имя переменной оставлено) |
-| `BOSS_NODE`, `OPENCODE_CLI`, `CLOUDFLARED_EXE` | пути к соответствующим исполняемым программам |
+| `SUPABASE_URL` | Supabase Auth project URL |
+| `SUPABASE_ANON_KEY` | Public anon/publishable key; not a service-role key |
+| `BOSS_ADMIN_TOKEN` | Owner token; required for online/Tunnel mode, at least 32 characters |
+| `BOSS_HOST`, `BOSS_PORT` | Bind address and port; default `127.0.0.1:8787` |
+| `NOUSBRIDGE_DATA_DIR` | Override the data directory (legacy variable name retained) |
+| `BOSS_NODE`, `OPENCODE_CLI`, `CLOUDFLARED_EXE` | Paths to the corresponding executables |
 
-## Backup, restore и проверки
+## Backup, restore, and checks
 
-Создать резервную копию: `npm run backup`. Восстановление только после остановки gateway: `npm run restore -- "C:\путь\backup.sqlite"`. До подмены базы скрипт проверит SQLite и сохранит текущую базу.
+Create a backup with `npm run backup`. Restore only after stopping the gateway: `npm run restore -- "C:\path\backup.sqlite"`. Before replacing the database, the script checks SQLite integrity and saves the current database.
 
-Команды: `npm test` — тесты, `npm run check` — синтаксис JS, `npm run release:check` — состав релиза. При штатном завершении gateway также пытается сохранить SQLite snapshot.
+Commands: `npm test` runs tests, `npm run check` checks JavaScript syntax, and `npm run release:check` verifies release contents. On graceful shutdown, the gateway also attempts to save an SQLite snapshot.
 
-## Диагностика
+## Troubleshooting
 
-- Auth не настроен: проверьте `SUPABASE_URL`/`SUPABASE_ANON_KEY`, перезапустите gateway.
-- Signup отправил письмо: добавьте `/cabinet` в redirect URLs проекта Supabase, подтвердите email и войдите.
-- 401 в кабинете: истёк/отозван Supabase session — выйдите и войдите заново.
-- `429 quota_exceeded`: баланс исчерпан; проверьте таймер. Следующее начисление добавит 50 к текущему остатку.
-- `429 rate_limit_exceeded`: достигнут IP лимит; соблюдайте `Retry-After`.
-- `502 auth_provider_unavailable`: Auth endpoint Supabase недоступен/неверен; проверьте URL и сеть.
-- `502 nous_auth`/`nous_challenge`: upstream Nous просит обновить сессию или пройти браузерную проверку.
-- Ошибка `refusing public exposure`: для online/tunnel требуется админ-токен не короче 32 символов.
-- `node:sqlite` не найден: обновите Node.js до версии 22.13+.
+- Auth is not configured: check `SUPABASE_URL` and `SUPABASE_ANON_KEY`, then restart the gateway.
+- Signup sent an email: add `/cabinet` to the Supabase project's Redirect URLs, confirm your email, and sign in.
+- `401` in the cabinet: the Supabase session expired or was revoked; sign in again.
+- `429 quota_exceeded`: the balance is empty; check the countdown. The next renewal adds 50 to the remaining balance.
+- `429 rate_limit_exceeded`: the IP limit was reached; follow `Retry-After`.
+- `502 auth_provider_unavailable`: the Supabase Auth endpoint is unavailable or misconfigured; check the URL and network.
+- `502 nous_auth` / `nous_challenge`: the Nous upstream requires a refreshed session or browser verification.
+- `refusing public exposure`: online/Tunnel mode requires an admin token at least 32 characters long.
+- `node:sqlite` not found: upgrade Node.js to version 22.13 or later.

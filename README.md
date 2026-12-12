@@ -1,36 +1,40 @@
 ﻿# NousLink Free
 
-NousLink предоставляет OpenAI-совместимый API к модели `nous/welcome`, онлайн-регистрацию через Supabase Auth, восстановление пароля и личный кабинет с API-ключом, балансом запросов и таймером следующего начисления.
+<p align="center">
+  <img src="landing/logo-mark.svg" alt="NousLink logo" width="96" />
+</p>
 
-Для запуска на новом компьютере см. [FIRST_RUN.md](FIRST_RUN.md).
+NousLink is an OpenAI-compatible gateway for the `nous/welcome` model. It provides Supabase Auth registration, password recovery, and a user cabinet with an API key, request balance, and renewal countdown.
 
-## Бесплатный баланс
+For setup on a new computer, see [First Run](FIRST_RUN.md).
 
-При активации аккаунта начисляется 50 запросов. Каждые сутки по UTC добавляются ещё 50. Неиспользованные запросы не сгорают и накапливаются без установленного верхнего предела. Успешный ответ расходует один запрос; ошибка или незавершённый поток возвращает резерв.
+## Free request balance
 
-Регистрация ограничена пятью новыми аккаунтами с одного IP в час. API ограничен 120 запросами в минуту с IP. Пользователи делят общий upstream-профиль и очередь Nous.
+New accounts receive 50 requests. Another 50 are added every day at 00:00 UTC. Unused requests roll over indefinitely, with no balance cap. A successful response consumes one request; failed or incomplete responses release the reservation.
 
-## Быстрый запуск
+Registration is limited to five new accounts per IP address per hour. The API is limited to 120 requests per IP address per minute. All users share the same upstream Nous profile and queue.
 
-1. Установите Node.js 22.13+.
-2. Создайте Supabase project, включите Email/Password Auth и добавьте `http://127.0.0.1:8787/cabinet` и `http://localhost:8787/cabinet` в Redirect URLs. Для публикации добавьте точный HTTPS адрес кабинета.
-3. Скопируйте `env.example.bat` в `env.local.bat`; задайте `SUPABASE_URL` и публичный `SUPABASE_ANON_KEY`. Не используйте service-role key. `BOSS_ADMIN_TOKEN` можно оставить пустым: при первом запуске скрипт сгенерирует его сам, сохранит в защищённом `env.local.bat` и выведет в консоль один раз.
-4. Запустите `start_nouslink.bat`, затем откройте `http://127.0.0.1:8787/cabinet`.
-5. Зарегистрируйтесь/войдите, нажмите «Получить ключ» и сохраните его. Ключ показывается при выпуске один раз.
+## Quick start
 
-Для запуска всем окружения одним файлом (шлюз + OpenCode + глобальная модель `nous/welcome`) используйте `start_project.bat`. Флаги: `-NoOpenCode` (только шлюз), `-NoBrowser`, `-NoPause`, `-Dir "путь"` (папка для OpenCode); остальные аргументы передаются в `opencode run` вместе с моделью.
+1. Install Node.js 22.13 or later.
+2. Create a Supabase project, enable Email/Password Auth, and add `http://127.0.0.1:8787/cabinet` and `http://localhost:8787/cabinet` to the Redirect URLs. For a public deployment, add the exact HTTPS cabinet URL.
+3. Copy `env.example.bat` to `env.local.bat` and set `SUPABASE_URL` and the public `SUPABASE_ANON_KEY`. Do not use a service-role key. You may leave `BOSS_ADMIN_TOKEN` empty: the first launch generates a strong token, saves it to the protected `env.local.bat`, and prints it once.
+4. Run `start_nouslink.bat`, then open `http://127.0.0.1:8787/cabinet`.
+5. Sign up or sign in, select **Get key**, and save the key. It is shown only once when issued.
 
-Для полного перезапуска gateway и ранее активного Cloudflare Tunnel запустите `restart_nouslink.bat`. Ключи, балансы и пользовательские данные сохраняются; интерактивное окно OpenCode не закрывается.
+To start the gateway, OpenCode, and the `nous/welcome` model together, run `start_project.bat`. Options include `-NoOpenCode` (gateway only), `-NoBrowser`, `-NoPause`, and `-Dir "path"` (OpenCode working directory). Other arguments are passed to `opencode run` together with the model.
 
-Для всех команд и параметров откройте [полную инструкцию](ПОЛНОЕ_ОПИСАНИЕ_И_ИНСТРУКЦИЯ.md). Наглядный сценарий с изображениями интерфейса — в [руководстве со скриншотами](GUIDE_WITH_SCREENSHOTS.ru.md).
+To restart the gateway and a previously active Cloudflare Tunnel, run `restart_nouslink.bat`. Keys, balances, and user data are preserved; an open OpenCode window is not closed.
 
-## Документация на других языках
+## Documentation
 
-- [Русский](DESCRIPTION_AND_GUIDE.ru.md)
-- [English](DESCRIPTION_AND_GUIDE.en.md)
-- [简体中文](DESCRIPTION_AND_GUIDE.zh-CN.md)
-- [한국어](DESCRIPTION_AND_GUIDE.ko.md)
+- [Full description and guide](DESCRIPTION_AND_GUIDE.en.md)
+- [Guide with screenshots](GUIDE_WITH_SCREENSHOTS.en.md)
+- [Operator guide](README_PROVIDER.md)
+- [First Run](FIRST_RUN.md)
+- [Simplified Chinese guide](DESCRIPTION_AND_GUIDE.zh-CN.md)
+- [Korean guide](DESCRIPTION_AND_GUIDE.ko.md)
 
-Руководство со скриншотами: [открыть в браузере (HTML, картинки встроены)](GUIDE_WITH_SCREENSHOTS.html) · [Русский](GUIDE_WITH_SCREENSHOTS.ru.md) · [English](GUIDE_WITH_SCREENSHOTS.en.md) · [简体中文](GUIDE_WITH_SCREENSHOTS.zh-CN.md) · [한국어](GUIDE_WITH_SCREENSHOTS.ko.md)
+## Security note
 
-Удалённая публикация требует HTTPS reverse proxy или Cloudflare Tunnel, сильного `BOSS_ADMIN_TOKEN` и закрытого прямого доступа к порту 8787. Данные и резервные копии хранятся отдельно в `%LOCALAPPDATA%\NousLink\data`.
+Public deployment requires an HTTPS reverse proxy or Cloudflare Tunnel, a strong `BOSS_ADMIN_TOKEN`, and blocking direct external access to port 8787. Data and backups are stored separately under `%LOCALAPPDATA%\NousLink\data`.
