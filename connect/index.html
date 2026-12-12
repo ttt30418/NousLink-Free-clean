@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Подключение приложения — Nous Bridge</title>
+<style>
+  :root{--bg:#070b16;--card:#0e1730;--card2:#111c3a;--line:#23325a;--text:#e8eefc;--muted:#93a3c4;--accent:#5eead4;--accent2:#60a5fa;--warn:#fbbf24;--bad:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 500px at 10% -10%,#132350 0,transparent 60%),var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 60px}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+  h1{margin:0 0 6px;font-size:26px;letter-spacing:-.4px}
+  .sub{color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card2);color:var(--text);padding:9px 14px;border-radius:9px;cursor:pointer;font:inherit;transition:.15s}
+  .btn:hover{border-color:var(--accent2);background:#172448}
+  .btn.primary{background:linear-gradient(135deg,#0f766e,#1d4ed8);border-color:transparent;color:#fff}
+  .btn.small{padding:6px 10px;font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-bottom:18px}
+  .card{background:linear-gradient(160deg,var(--card),#0b1328);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:8px}
+  .value{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px;word-break:break-all;line-height:1.5}
+  .value.big{font-size:16px;color:var(--accent)}
+  .row{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:10px}
+  .muted{color:var(--muted);font-size:12px}
+  .panel{background:linear-gradient(160deg,var(--card),#0b1328);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+  .panel h2{margin:0 0 6px;font-size:17px}
+  .panel .note{color:var(--muted);margin:0 0 14px}
+  pre{background:#060b18;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;margin:10px 0 0;font:12.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#cfe0ff}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .tab{border:1px solid var(--line);background:#0a1226;color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:12px}
+  .tab.on{color:#fff;border-color:var(--accent2);background:#172448}
+  .hidden{display:none!important}
+  .ok{color:var(--accent)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+  .banner{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);color:#fde68a;border-radius:10px;padding:12px 14px;margin-bottom:18px;font-size:13px}
+  .steps{counter-reset:s;margin:0;padding-left:20px;color:var(--muted)}
+  .steps li{margin:7px 0}.steps b{color:var(--text)}
+  code.inline{background:#0a1226;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-family:ui-monospace,Consolas,monospace;color:#bfdbfe}
+  #status{margin-top:12px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Подключение стороннего приложения</h1>
+      <div class="sub">Данные ниже нужно скопировать в настройки вашего ПО через OpenAI API.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="refresh">Обновить</button>
+      <button class="btn primary" id="test">Проверить подключение</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner">
+    Эта страница создана локально на компьютере с мостом. В ней встроен API-ключ — не отправляйте и не публикуйте этот HTML-файл.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Base URL для приложения</div>
+      <div class="value big" id="baseUrl">—</div>
+      <div class="row"><span class="muted" id="tunnelInfo">туннель: —</span><button class="btn small" data-copy="baseUrl">Копировать</button></div>
+    </div>
+    <div class="card">
+      <div class="label">API ключ (Authorization: Bearer)</div>
+      <div class="value" id="apiKey">—</div>
+      <div class="row"><span class="muted" id="keyInfo">ключ: —</span>
+        <span style="display:flex;gap:6px"><button class="btn small" id="toggleKey">Показать</button><button class="btn small" data-copy="apiKey">Копировать</button></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Модель</div>
+      <div class="value big" id="model">nous/welcome</div>
+      <div class="row"><span class="muted" id="planInfo">тариф: —</span><button class="btn small" data-copy="model">Копировать</button></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Как подключить</h2>
+    <ol class="steps">
+      <li>Скопируйте <b>Base URL</b>, <b>API ключ</b> и <b>модель</b> в настройки вашего приложения.</li>
+      <li>Убедитесь, что в конце Base URL стоит <code class="inline">/v1</code> — именно этот путь ждут OpenAI‑совместимые клиенты.</li>
+      <li>Нажмите «Проверить подключение» — запрос пойдёт через публичный туннель.</li>
+      <li>Не используйте ключ <code class="inline">local-gateway</code>: через туннель он не работает, нужен ключ <code class="inline">nb_...</code> выше.</li>
+    </ol>
+    <div id="status"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Готовые примеры кода</h2>
+    <p class="note">Подставьте свои значения автоматически — они уже вставлены в сниппеты ниже.</p>
+    <div class="tabs">
+      <button class="tab on" data-lang="python">Python</button>
+      <button class="tab" data-lang="node">Node.js</button>
+      <button class="tab" data-lang="curl">curl</button>
+      <button class="tab" data-lang="opencode">OpenCode</button>
+    </div>
+    <div class="row" style="margin:0 0 8px"><span class="muted" id="snippetHint"></span><button class="btn small" data-copy="code">Копировать код</button></div>
+    <pre id="code">Загрузка…</pre>
+  </div>
+
+  <div class="panel">
+    <h2>Важно</h2>
+    <ul class="steps">
+      <li>Тариф <b>free</b> даёт 50 запросов в день. Платные тарифы пока отключены и появятся позже.</li>
+      <li>При быстром туннеле (<code class="inline">trycloudflare.com</code>) публичный адрес меняется при перезапуске — скопируйте новый и обновите настройки приложения.</li>
+      <li>Файл <code class="inline">connect-key.json</code> содержит ключ — не публикуйте его и делайте бэкап вместе с остальными секретами.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var data={publicUrl:'',apiKey:'',keyId:'',model:'nous/welcome',plan:'free',tunnelMode:'',updatedAt:'',requestsPerDay:0,usedToday:0,remainingRequests:0};
+  var EMBEDDED_DATA=null;
+  var keyVisible=false, lang='python';
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function snippets(){
+    var base=data.publicUrl.replace(/\/+$/,'')+'/v1', k=data.apiKey, m=data.model;
+    return {
+      python:'from openai import OpenAI\n\nclient = OpenAI(\n    base_url="'+base+'",\n    api_key="'+k+'",\n)\n\nr = client.chat.completions.create(\n    model="'+m+'",\n    messages=[{"role": "user", "content": "Привет"}],\n)\nprint(r.choices[0].message.content)',
+      node:"import OpenAI from 'openai';\n\nconst client = new OpenAI({\n  baseURL: '"+base+"',\n  apiKey: '"+k+"',\n});\n\nconst r = await client.chat.completions.create({\n  model: '"+m+"',\n  messages: [{ role: 'user', content: 'Привет' }],\n});\nconsole.log(r.choices[0].message.content);",
+      curl:'curl '+base+'/chat/completions \\\n  -H "Authorization: Bearer '+k+'" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"model":"'+m+'","messages":[{"role":"user","content":"Привет"}]}\'',
+      opencode:JSON.stringify({model:'nousportal/'+m,providers:{nousportal:{package:'@opencode/ai/providers/openai-compatible',settings:{baseURL:base,apiKey:k},models:(function(){var o={};o[m]={modelID:m};return o})()}}},null,2)
+    };
+  }
+  function render(){
+    $('#baseUrl').textContent=data.publicUrl?data.publicUrl.replace(/\/+$/,'')+'/v1':'—';
+    $('#apiKey').textContent=keyVisible?(data.apiKey||'—'):(data.apiKey?data.apiKey.slice(0,8)+'••••••••'+data.apiKey.slice(-4):'—');
+    $('#model').textContent=data.model||'nous/welcome';
+    $('#tunnelInfo').textContent='туннель: '+(data.tunnelMode||'—');
+    $('#keyInfo').textContent=(data.keyId||'—')+' · обновлено '+(data.updatedAt||'—');
+    var quota=data.requestsPerDay?(' · осталось '+data.remainingRequests+' запросов'):' · без лимита';
+    $('#planInfo').textContent='тариф: '+(data.plan||'—')+quota;
+    $('#toggleKey').textContent=keyVisible?'Скрыть':'Показать';
+    var s=snippets();
+    $('#snippetHint').textContent=lang+' · '+baseHint();
+    $('#code').textContent=s[lang];
+  }
+  function baseHint(){return data.publicUrl?'адрес подставлен автоматически':'адрес ещё не получен'}
+  function err(msg,status){
+    var el=$('#status');
+    el.className=status==='ok'?'ok':'bad';
+    el.textContent=(status==='ok'?'✓ ':'✗ ')+msg;
+  }
+  async function load(){
+    if(EMBEDDED_DATA){data=Object.assign(data,EMBEDDED_DATA);render();return}
+    try{
+      var r=await fetch('/connect-data',{cache:'no-store'});
+      if(!r.ok){var j=await r.json().catch(function(){return{}});throw new Error(j.error||('HTTP '+r.status))}
+      data=Object.assign(data,await r.json());
+      render();
+    }catch(e){err('Не удалось загрузить данные: '+e.message+'. Запустите start_cloudflare_tunnel.bat','bad')}
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',async function(){
+      var id=b.getAttribute('data-copy');
+      var text=id==='code'?$('#code').textContent:$('#'+id).textContent;
+      try{
+        if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text)}
+        else{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();var ok=document.execCommand('copy');ta.remove();if(!ok)throw new Error('clipboard unavailable')}
+        var old=b.textContent;b.textContent='✓ Скопировано';setTimeout(function(){b.textContent=old},1200)
+      }catch(e){err('Копирование не удалось — выделите текст вручную. '+e.message,'bad')}
+    });
+  });
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');lang=b.getAttribute('data-lang');render();
+    });
+  });
+  $('#toggleKey').addEventListener('click',function(){keyVisible=!keyVisible;render()});
+  $('#refresh').addEventListener('click',load);
+  $('#test').addEventListener('click',async function(){
+    err('Проверяю через туннель…','');
+    var url=data.publicUrl.replace(/\/+$/,'')+'/v1/models';
+    try{
+      var r=await fetch(url,{headers:{Authorization:'Bearer '+data.apiKey},cache:'no-store'});
+      var t=await r.text();
+      err(r.ok?('Подключение работает: HTTP '+r.status+' · '+t.slice(0,90)):('HTTP '+r.status+' · '+t.slice(0,160)),r.ok?'ok':'bad');
+    }catch(e){err('Ошибка запроса через туннель: '+e.message,'bad')}
+  });
+  load();
+  setInterval(load,30000);
+})();
+</script>
+</body>
+</html>
