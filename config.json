@@ -1,0 +1,33 @@
+{
+  "publicBaseUrl": "http://127.0.0.1:8787",
+  "returnUrl": "http://127.0.0.1:8787/success",
+  "successUrl": "http://127.0.0.1:8787/success",
+  "subscriptionDays": 30,
+  "billing": {
+    "enabled": false
+  },
+  "registration": {
+    "enabled": true,
+    "maxPerIpPerHour": 5,
+    "emailVerification": false,
+    "trustCloudflareIpHeader": true
+  },
+  "security": {
+    "authFailuresPerIpPer15Min": 20,
+    "authChecksPerIpPerMinute": 120,
+    "requestsPerIpPerMinute": 120,
+    "upstreamTimeoutMs": 120000,
+    "allowedOrigins": [],
+    "allowedHosts": []
+  },
+  "plans": {
+    "free": {
+      "price": {
+        "usd": 0,
+        "rub": 0
+      },
+      "requestsPerDay": 50,
+      "name": "Бесплатный"
+    }
+  }
+}

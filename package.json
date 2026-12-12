@@ -1,0 +1,17 @@
+{
+  "name": "nouslink",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenAI-compatible Nous gateway with local SQLite state",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node gateway.js",
+    "check": "node --check gateway.js && node --check lib/billing.js && node --check lib/store.js && node --check lib/rate-limit.js && node --check lib/security.js && node --check lib/online-auth.js && node --check lib/nous-client.js && node --check lib/admin.js && node --check lib/http-server.js && node --check lib/browser-opener.js && node --check tools/backup.js && node --check tools/restore_backup.js && node --check tools/verify_release.js && node --check tests/p0-http.test.js && node --check tests/security.test.js && node --check tests/p0-safety.test.js && node --check tests/stream-completion.test.js && node --check tests/startup.test.js && node --check tests/restore.test.js && node --check tests/local-access.test.js && node --check tests/browser-opener.test.js",
+    "test": "node --test tests",
+    "backup": "node tools/backup.js",
+    "restore": "node tools/restore_backup.js",
+    "release:check": "node tools/verify_release.js"
+  }
+}

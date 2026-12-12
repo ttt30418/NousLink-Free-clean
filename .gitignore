@@ -1,0 +1,37 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.env.local
+*.local.bat
+env.local.bat
+
+# Runtime state and personal data
+accounts.json
+api-keys.json
+usage.json
+payments.json
+webhook-events.json
+registration-events.json
+nous-session.json
+connect-key.json
+connect-data.json
+connect-details.html
+owner-prompt.txt
+
+# Logs, temporary writes, and local caches
+logs/
+*.tmp
+*.log
+
+# Local database and generated artifacts
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite
+*.sqlite3
+*.db
+backups/
+node_modules/
+coverage/
+
+online-users.json

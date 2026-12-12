@@ -1,0 +1,30 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "nousportal/nous/welcome",
+  "providers": {
+    "nousportal": {
+      "name": "Nous Portal",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8787/v1",
+        "apiKey": "local-gateway"
+      },
+      "models": {
+        "nous/welcome": {
+          "modelID": "nous/welcome",
+          "name": "Nous Welcome",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 128000,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "instructions": ["BOSSDESKTOP_CHEATSHEET.md"]
+}
